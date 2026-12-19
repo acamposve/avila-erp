@@ -6,6 +6,7 @@
     <ProjectReference Include="..\Modules\Inventory\Avila.Modules.Inventory\Avila.Modules.Inventory.csproj" />
     <ProjectReference Include="..\Modules\Sales\Avila.Modules.Sales\Avila.Modules.Sales.csproj" />
     <ProjectReference Include="..\Modules\Billing\Avila.Modules.Billing\Avila.Modules.Billing.csproj" />
+    <ProjectReference Include="..\Modules\Purchasing\Avila.Modules.Purchasing\Avila.Modules.Purchasing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

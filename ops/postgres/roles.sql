@@ -35,10 +35,10 @@ BEGIN
 END
 $connect$;
 
-REVOKE ALL ON SCHEMA admin, inventory, sales, billing, platform, identity FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA admin, inventory, sales, billing, platform, identity FROM PUBLIC;
+REVOKE ALL ON SCHEMA admin, inventory, sales, billing, purchasing, platform, identity FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA admin, inventory, sales, billing, purchasing, platform, identity FROM PUBLIC;
 
-GRANT USAGE ON SCHEMA admin, inventory, sales, billing, platform TO avila_app;
+GRANT USAGE ON SCHEMA admin, inventory, sales, billing, purchasing, platform TO avila_app;
 GRANT USAGE ON SCHEMA identity TO avila_identity;
 GRANT USAGE ON SCHEMA platform TO avila_platform;
 
@@ -78,6 +78,13 @@ GRANT SELECT, INSERT ON billing.tax_rule_versions TO avila_app;
 GRANT SELECT, INSERT ON billing.tax_snapshots TO avila_app;
 GRANT SELECT, INSERT ON billing.tax_snapshot_lines TO avila_app;
 GRANT SELECT, INSERT ON billing.tax_snapshot_taxes TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON purchasing.suppliers TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON purchasing.purchase_orders TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON purchasing.purchase_order_lines TO avila_app;
+GRANT SELECT, INSERT ON purchasing.goods_receipts TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON purchasing.goods_receipt_lines TO avila_app;
+GRANT SELECT, INSERT ON purchasing.purchase_returns TO avila_app;
+GRANT SELECT, INSERT ON purchasing.purchase_return_lines TO avila_app;
 
 -- Tenant-scoped platform tables. Audit and setting versions are append-only.
 GRANT SELECT, INSERT ON platform.audit_events TO avila_app;

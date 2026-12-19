@@ -2,7 +2,7 @@
 
 **Versión:** 1.0 · **Fecha:** 2026-11-08 · **Estado:** propuesta de ejecución; sin fechas comprometidas
 
-> **Estado actual (2026-12-19):** G1 está **ABIERTO de forma condicional** tras la firma del 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos y 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en esa firma (13/37). R2 está activo: R2-00…R2-04 merged, R2-05 en revisión y R2-06…R2-13 pendientes. T-014 y T-015 tienen cobertura de implementación, pero siguen pendientes de verificación humana. El apartado “Punto de partida” describe la línea base del 2026-11-08 y se conserva como histórico.
+> **Estado actual (2026-12-19):** G1 está **ABIERTO de forma condicional** tras la firma del 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos y 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en esa firma (13/37). R2 está activo: R2-00…R2-05 merged, R2-06 en revisión y R2-07…R2-13 pendientes. T-014 y T-015 tienen cobertura de implementación, pero siguen pendientes de verificación humana. El apartado “Punto de partida” describe la línea base del 2026-11-08 y se conserva como histórico.
 
 ## 1. Propósito y alcance
 

@@ -195,6 +195,33 @@ public sealed class InventoryModule : IInventoryModule
         return new BinLocationDto(bin.Id, bin.WarehouseId, bin.Code, bin.Name);
     }
 
+    public async Task<ItemDto?> GetItemAsync(
+        IUnitOfWork unitOfWork,
+        Guid itemId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = Context(unitOfWork);
+        var item = await context.Items
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                x => x.TenantId == unitOfWork.TenantId && x.Id == itemId,
+                cancellationToken);
+        return item is null
+            ? null
+            : new ItemDto(
+                item.Id,
+                item.TenantId,
+                item.Sku,
+                item.Name,
+                item.UnitPrice,
+                item.TaxRate,
+                item.IsService,
+                item.TaxClassificationCode,
+                item.CategoryId,
+                item.UnitOfMeasureId,
+                item.Version);
+    }
+
     public Task<StockMovementDto> ReceiveStockAsync(
         IUnitOfWork unitOfWork,
         StockReceiptCommand command,

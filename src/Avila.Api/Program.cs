@@ -5,6 +5,7 @@ using Avila.Api.Exporting;
 using Avila.Api.Identity;
 using Avila.Api.Inventory;
 using Avila.Api.Observability;
+using Avila.Api.Purchasing;
 using Avila.Api.Tenancy;
 using Avila.Application;
 using Avila.Modules.Administration;
@@ -13,6 +14,8 @@ using Avila.Modules.Billing;
 using Avila.Modules.Billing.Contracts;
 using Avila.Modules.Inventory;
 using Avila.Modules.Inventory.Contracts;
+using Avila.Modules.Purchasing;
+using Avila.Modules.Purchasing.Contracts;
 using Avila.Modules.Sales;
 using Avila.Modules.Sales.Contracts;
 using Avila.Platform.Authorization;
@@ -31,10 +34,12 @@ builder.Services.AddScoped<IAdministrationModule, AdministrationModule>();
 builder.Services.AddScoped<IInventoryModule, InventoryModule>();
 builder.Services.AddScoped<ISalesModule, SalesModule>();
 builder.Services.AddScoped<IBillingModule, BillingModule>();
+builder.Services.AddScoped<IPurchasingModule, PurchasingModule>();
 builder.Services.AddScoped<SalesFlowService>();
 builder.Services.AddScoped<ITenantExportContributor, AdministrationExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, InventoryExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, BillingExportContributor>();
+builder.Services.AddScoped<ITenantExportContributor, PurchasingExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, AuditExportContributor>();
 builder.Services.AddSingleton<ITenantExportContributor>(provider =>
 {
@@ -123,6 +128,7 @@ app.MapInventoryCatalogEndpoints();
 app.MapInventoryStockEndpoints();
 app.MapInventoryOperationsEndpoints();
 app.MapBillingTaxEndpoints();
+app.MapPurchasingEndpoints();
 app.MapGet("/api/v1/tenant/export", TenantExportEndpoint.HandleAsync);
 app.MapGet("/", () => Results.Ok(new
 {
