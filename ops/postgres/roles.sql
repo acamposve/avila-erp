@@ -57,12 +57,14 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     sales.quote_lines,
     sales.orders,
     sales.order_lines,
+    sales.customer_credit_profiles,
     billing.invoice_drafts,
     billing.invoice_draft_lines,
     platform.tenant_settings
 TO avila_app;
 
 -- Stock balances may change; the movement ledger is append-only.
+GRANT SELECT, INSERT, UPDATE ON sales.order_reservations TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_balances TO avila_app;
 GRANT SELECT, INSERT ON inventory.stock_movements TO avila_app;
 GRANT SELECT, INSERT ON inventory.uom_conversions TO avila_app;

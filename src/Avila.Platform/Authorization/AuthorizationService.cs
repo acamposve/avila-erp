@@ -17,6 +17,8 @@ public static class Permissions
     public const string AdministrationAuditRead = "administration.audit.read";
     public const string SalesQuoteCreate = "sales.quote.create";
     public const string SalesQuoteRead = "sales.quote.read";
+    public const string SalesOrderManage = "sales.order.manage";
+    public const string SalesCreditManage = "sales.credit.manage";
     public const string BillingTaxRead = "billing.tax.read";
     public const string BillingTaxManage = "billing.tax.manage";
     public const string PurchasingRead = "purchasing.read";
@@ -56,6 +58,8 @@ public static class RolePermissions
         Permissions.AdministrationAuditRead,
         Permissions.SalesQuoteCreate,
         Permissions.SalesQuoteRead,
+        Permissions.SalesOrderManage,
+        Permissions.SalesCreditManage,
         Permissions.BillingTaxRead,
         Permissions.BillingTaxManage,
         Permissions.PurchasingRead,

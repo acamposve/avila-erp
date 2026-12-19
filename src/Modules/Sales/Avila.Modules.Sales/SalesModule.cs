@@ -90,6 +90,10 @@ public sealed class SalesModule : ISalesModule
                 x => x.Id == command.QuoteId && x.TenantId == unitOfWork.TenantId,
                 cancellationToken)
             ?? throw new DomainException($"Quote {command.QuoteId} was not found.");
+        if (quote.TaxPoint is not null)
+        {
+            throw new DomainException("SALES_QUOTE_REQUIRES_R2_ORDER_CONFIRMATION");
+        }
 
         var orderId = Guid.NewGuid();
         var orderNumber = await DocumentNumberService.ReserveAsync(
