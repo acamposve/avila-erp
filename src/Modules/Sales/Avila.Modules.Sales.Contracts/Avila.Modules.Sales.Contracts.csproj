@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Avila.Platform\Avila.Platform.csproj" />
     <ProjectReference Include="..\..\..\Avila.SharedKernel\Avila.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Billing\Avila.Modules.Billing.Contracts\Avila.Modules.Billing.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
