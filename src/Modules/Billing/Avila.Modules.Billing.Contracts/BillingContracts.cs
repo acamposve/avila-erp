@@ -28,7 +28,7 @@ public sealed record InvoiceDraftDto(
     decimal Total,
     string Currency);
 
-public interface IBillingModule
+public partial interface IBillingModule
 {
     Task<InvoiceDraftDto> CreateDraftAsync(
         IUnitOfWork unitOfWork,

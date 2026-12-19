@@ -1,4 +1,5 @@
 using Avila.Modules.Billing.Contracts;
+using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Avila.SharedKernel;
 
@@ -6,6 +7,8 @@ namespace Avila.Modules.Billing;
 
 public sealed class BillingModule : IBillingModule
 {
+    private readonly TaxEngineService _taxEngine = new();
+
     public async Task<InvoiceDraftDto> CreateDraftAsync(
         IUnitOfWork unitOfWork,
         CreateInvoiceDraftCommand command,
@@ -75,4 +78,46 @@ public sealed class BillingModule : IBillingModule
 
     private static decimal Round(decimal value)
         => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
+
+    public Task<TaxRuleVersionDto> PublishTaxRuleAsync(
+        IUnitOfWork unitOfWork,
+        PublishTaxRuleCommand command,
+        SessionPrincipal actor,
+        CancellationToken cancellationToken = default)
+        => _taxEngine.PublishTaxRuleAsync(unitOfWork, command, actor, cancellationToken);
+
+    public Task<TaxRuleVersionDto?> GetEffectiveTaxRuleAsync(
+        IUnitOfWork unitOfWork,
+        string taxType,
+        string taxCode,
+        string? categoryCode,
+        DateTimeOffset at,
+        CancellationToken cancellationToken = default)
+        => _taxEngine.GetEffectiveTaxRuleAsync(
+            unitOfWork,
+            taxType,
+            taxCode,
+            categoryCode,
+            at,
+            cancellationToken);
+
+    public Task<TaxCalculationResultDto> CalculateTaxAsync(
+        IUnitOfWork unitOfWork,
+        CalculateTaxCommand command,
+        CancellationToken cancellationToken = default)
+        => _taxEngine.CalculateTaxAsync(unitOfWork, command, cancellationToken);
+
+    public Task<TaxSnapshotDto> CreateTaxSnapshotAsync(
+        IUnitOfWork unitOfWork,
+        CreateTaxSnapshotCommand command,
+        SessionPrincipal actor,
+        CancellationToken cancellationToken = default)
+        => _taxEngine.CreateTaxSnapshotAsync(unitOfWork, command, actor, cancellationToken);
+
+    public Task<TaxSnapshotDto?> GetTaxSnapshotAsync(
+        IUnitOfWork unitOfWork,
+        string documentType,
+        Guid documentId,
+        CancellationToken cancellationToken = default)
+        => _taxEngine.GetTaxSnapshotAsync(unitOfWork, documentType, documentId, cancellationToken);
 }

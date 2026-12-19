@@ -13,3 +13,5 @@
 
 ## Flujo obligatorio
 Crear una rama nueva `feature/t-019-billing` desde `main`. Al terminar y validar, hacer commit Conventional Commits, push y crear un PR con evidencia; solicitar aprobación a **@acamposve**. No aprobar ni fusionar el propio PR.
+
+**Estado actual (2026-12-19):** R2-05 aporta el motor de cálculo y los snapshots de impuestos, pero no implementa emisión fiscal, numeración, notas de crédito ni adaptador de proveedor. T-019 sigue pendiente y bloqueada por las decisiones y validaciones fiscales.

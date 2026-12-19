@@ -4,7 +4,7 @@
 **G1:** OPEN
 **R2:** implementation authorized by the approved plan
 **ADRs:** ADR-001…013 frozen for R2; changes require a new ADR
-**Current R2 state (2026-12-19):** R2-00…R2-03 merged; R2-04 in review; R2-05…R2-13 pending.
+**Current R2 state (2026-12-19):** R2-00…R2-04 merged; R2-05 in review; R2-06…R2-13 pending.
 
 ## 1. Modules and boundaries
 

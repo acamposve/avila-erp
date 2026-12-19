@@ -74,6 +74,10 @@ GRANT SELECT, INSERT ON inventory.stock_transfer_lines TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_adjustments TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_counts TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_count_lines TO avila_app;
+GRANT SELECT, INSERT ON billing.tax_rule_versions TO avila_app;
+GRANT SELECT, INSERT ON billing.tax_snapshots TO avila_app;
+GRANT SELECT, INSERT ON billing.tax_snapshot_lines TO avila_app;
+GRANT SELECT, INSERT ON billing.tax_snapshot_taxes TO avila_app;
 
 -- Tenant-scoped platform tables. Audit and setting versions are append-only.
 GRANT SELECT, INSERT ON platform.audit_events TO avila_app;
