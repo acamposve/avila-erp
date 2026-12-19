@@ -17,6 +17,8 @@ public static class Permissions
     public const string AdministrationAuditRead = "administration.audit.read";
     public const string SalesQuoteCreate = "sales.quote.create";
     public const string SalesQuoteRead = "sales.quote.read";
+    public const string BillingTaxRead = "billing.tax.read";
+    public const string BillingTaxManage = "billing.tax.manage";
     public const string InventoryStockRead = "inventory.stock.read";
     public const string InventoryStockAdjust = "inventory.stock.adjust";
     public const string PlatformSupportAccess = "platform.support.access";
@@ -52,6 +54,8 @@ public static class RolePermissions
         Permissions.AdministrationAuditRead,
         Permissions.SalesQuoteCreate,
         Permissions.SalesQuoteRead,
+        Permissions.BillingTaxRead,
+        Permissions.BillingTaxManage,
         Permissions.InventoryStockRead,
         Permissions.InventoryStockAdjust
     ];

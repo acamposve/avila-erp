@@ -1,5 +1,6 @@
 using Avila.Api.Administration;
 using Avila.Api.Audit;
+using Avila.Api.Billing;
 using Avila.Api.Exporting;
 using Avila.Api.Identity;
 using Avila.Api.Inventory;
@@ -33,6 +34,7 @@ builder.Services.AddScoped<IBillingModule, BillingModule>();
 builder.Services.AddScoped<SalesFlowService>();
 builder.Services.AddScoped<ITenantExportContributor, AdministrationExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, InventoryExportContributor>();
+builder.Services.AddScoped<ITenantExportContributor, BillingExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, AuditExportContributor>();
 builder.Services.AddSingleton<ITenantExportContributor>(provider =>
 {
@@ -120,6 +122,7 @@ app.MapAdministrationEndpoints();
 app.MapInventoryCatalogEndpoints();
 app.MapInventoryStockEndpoints();
 app.MapInventoryOperationsEndpoints();
+app.MapBillingTaxEndpoints();
 app.MapGet("/api/v1/tenant/export", TenantExportEndpoint.HandleAsync);
 app.MapGet("/", () => Results.Ok(new
 {

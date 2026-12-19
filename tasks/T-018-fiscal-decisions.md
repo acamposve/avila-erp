@@ -12,3 +12,5 @@
 
 ## Flujo obligatorio
 Crear una rama nueva `docs/t-018-fiscal-decisions` desde `main`. Al terminar y validar, hacer commit Conventional Commits, push y crear un PR con evidencia; solicitar aprobación a **@acamposve**. No aprobar ni fusionar el propio PR.
+
+**Estado actual (2026-12-19):** R2-05 entrega el motor de impuestos configurable con reglas en estado `PENDIENTE DE VALIDACIÓN LEGAL / CONTABLE`; no resuelve `DEC-002`, `DEC-004`, `DEC-006`, `DEC-007` ni `DEC-021`. T-018 sigue pendiente.
