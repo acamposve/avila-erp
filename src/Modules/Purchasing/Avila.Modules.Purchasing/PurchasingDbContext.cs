@@ -139,6 +139,79 @@ public sealed class PurchaseReturnLine
     public decimal TotalCost { get; set; }
 }
 
+
+public sealed class Payable
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid SupplierId { get; set; }
+    public Guid? PurchaseOrderId { get; set; }
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public string SourceNumber { get; set; } = string.Empty;
+    public Guid? EventId { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public DateOnly DocumentDate { get; set; }
+    public DateOnly? DueDate { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal OriginalAmount { get; set; }
+    public decimal OpenAmount { get; set; }
+    public string Status { get; set; } = "open";
+    public int Version { get; set; } = 1;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class PayablePayment
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid SupplierId { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public DateOnly PaymentDate { get; set; }
+    public decimal Amount { get; set; }
+    public string Reference { get; set; } = string.Empty;
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public string Status { get; set; } = "posted";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public int Version { get; set; } = 1;
+}
+
+public sealed class PayableAllocation
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid PaymentId { get; set; }
+    public Guid PayableId { get; set; }
+    public decimal Amount { get; set; }
+}
+
+public sealed class PayableCreditApplication
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CreditPayableId { get; set; }
+    public Guid TargetPayableId { get; set; }
+    public decimal Amount { get; set; }
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class PayableEventConsumption
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid EventId { get; set; }
+    public string EventType { get; set; } = string.Empty;
+    public Guid PayableId { get; set; }
+    public DateTimeOffset ConsumedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class PurchasingDbContext : DbContext
 {
     public PurchasingDbContext(DbContextOptions<PurchasingDbContext> options) : base(options)
@@ -153,6 +226,11 @@ public sealed class PurchasingDbContext : DbContext
     public DbSet<GoodsReceiptLine> GoodsReceiptLines => Set<GoodsReceiptLine>();
     public DbSet<PurchaseReturn> PurchaseReturns => Set<PurchaseReturn>();
     public DbSet<PurchaseReturnLine> PurchaseReturnLines => Set<PurchaseReturnLine>();
+    public DbSet<Payable> Payables => Set<Payable>();
+    public DbSet<PayablePayment> PayablePayments => Set<PayablePayment>();
+    public DbSet<PayableAllocation> PayableAllocations => Set<PayableAllocation>();
+    public DbSet<PayableCreditApplication> PayableCreditApplications => Set<PayableCreditApplication>();
+    public DbSet<PayableEventConsumption> PayableEventConsumptions => Set<PayableEventConsumption>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -410,6 +488,156 @@ public sealed class PurchasingDbContext : DbContext
             entity.HasOne<GoodsReceiptLine>()
                 .WithMany()
                 .HasForeignKey(x => new { x.TenantId, x.GoodsReceiptLineId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Payable>(entity =>
+        {
+            entity.ToTable("payables", "purchasing", table =>
+            {
+                table.HasCheckConstraint("ck_payables_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_payables_original", "original_amount <> 0");
+                table.HasCheckConstraint(
+                    "ck_payables_open",
+                    "(original_amount > 0 AND open_amount >= 0 AND open_amount <= original_amount) OR (original_amount < 0 AND open_amount <= 0 AND open_amount >= original_amount)");
+                table.HasCheckConstraint(
+                    "ck_payables_status",
+                    "status IN ('open','partial','settled')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.SupplierId).HasColumnName("supplier_id");
+            entity.Property(x => x.PurchaseOrderId).HasColumnName("purchase_order_id");
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.SourceNumber).HasColumnName("source_number").HasMaxLength(64);
+            entity.Property(x => x.EventId).HasColumnName("event_id");
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.DocumentDate).HasColumnName("document_date").HasColumnType("date");
+            entity.Property(x => x.DueDate).HasColumnName("due_date").HasColumnType("date");
+            entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(300);
+            entity.Property(x => x.OriginalAmount).HasColumnName("original_amount").HasPrecision(19, 4);
+            entity.Property(x => x.OpenAmount).HasColumnName("open_amount").HasPrecision(19, 4);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(x => x.Version).HasColumnName("version").IsConcurrencyToken();
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.SourceType, x.SourceId }).IsUnique();
+            entity.HasIndex(x => new { x.TenantId, x.SupplierId, x.Status });
+            entity.HasOne<SupplierProfile>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.SupplierId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<PurchaseOrder>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.PurchaseOrderId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PayablePayment>(entity =>
+        {
+            entity.ToTable("payable_payments", "purchasing", table =>
+            {
+                table.HasCheckConstraint("ck_payable_payments_amount", "amount > 0");
+                table.HasCheckConstraint("ck_payable_payments_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_payable_payments_status", "status IN ('posted')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.SupplierId).HasColumnName("supplier_id");
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.PaymentDate).HasColumnName("payment_date").HasColumnType("date");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.Property(x => x.Reference).HasColumnName("reference").HasMaxLength(120);
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.Property(x => x.Version).HasColumnName("version").IsConcurrencyToken();
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.SourceType, x.SourceId }).IsUnique();
+            entity.HasOne<SupplierProfile>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.SupplierId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PayableAllocation>(entity =>
+        {
+            entity.ToTable("payable_allocations", "purchasing", table =>
+            {
+                table.HasCheckConstraint("ck_payable_allocations_amount", "amount > 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.PaymentId).HasColumnName("payment_id");
+            entity.Property(x => x.PayableId).HasColumnName("payable_id");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.HasIndex(x => new { x.TenantId, x.PaymentId, x.PayableId }).IsUnique();
+            entity.HasOne<PayablePayment>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.PaymentId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Payable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.PayableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PayableCreditApplication>(entity =>
+        {
+            entity.ToTable("payable_credit_applications", "purchasing", table =>
+            {
+                table.HasCheckConstraint("ck_payable_credit_applications_amount", "amount > 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CreditPayableId).HasColumnName("credit_payable_id");
+            entity.Property(x => x.TargetPayableId).HasColumnName("target_payable_id");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasOne<Payable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.CreditPayableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Payable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.TargetPayableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PayableEventConsumption>(entity =>
+        {
+            entity.ToTable("payable_event_consumptions", "purchasing");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.EventId).HasColumnName("event_id");
+            entity.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(120);
+            entity.Property(x => x.PayableId).HasColumnName("payable_id");
+            entity.Property(x => x.ConsumedAt).HasColumnName("consumed_at");
+            entity.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique();
+            entity.HasOne<Payable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.PayableId })
                 .HasPrincipalKey(x => new { x.TenantId, x.Id })
                 .OnDelete(DeleteBehavior.Restrict);
         });
