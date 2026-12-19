@@ -65,6 +65,15 @@ TO avila_app;
 -- Stock balances may change; the movement ledger is append-only.
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_balances TO avila_app;
 GRANT SELECT, INSERT ON inventory.stock_movements TO avila_app;
+GRANT SELECT, INSERT ON inventory.uom_conversions TO avila_app;
+GRANT SELECT, INSERT ON inventory.stock_lots TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON inventory.reorder_points TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON inventory.stock_reservations TO avila_app;
+GRANT SELECT, INSERT ON inventory.stock_transfers TO avila_app;
+GRANT SELECT, INSERT ON inventory.stock_transfer_lines TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON inventory.stock_adjustments TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON inventory.stock_counts TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON inventory.stock_count_lines TO avila_app;
 
 -- Tenant-scoped platform tables. Audit and setting versions are append-only.
 GRANT SELECT, INSERT ON platform.audit_events TO avila_app;

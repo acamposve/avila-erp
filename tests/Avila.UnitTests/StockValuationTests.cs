@@ -43,4 +43,17 @@ public sealed class StockValuationTests
         Assert.Equal(2.500000m, StockValuation.NormalizeQuantity(2.5m));
         Assert.Equal(15.123457m, StockValuation.WeightedAverage(0m, 0m, 1m, 15.1234567m));
     }
+
+    [Fact]
+    public void Uom_conversion_and_reorder_suggestion_are_deterministic()
+    {
+        Assert.Equal(24m, InventoryOperationsMath.ConvertQuantity(2m, 12m));
+        Assert.Equal(0.166667m, InventoryOperationsMath.ConvertQuantity(2m, 12m, reverse: true));
+        Assert.Equal(0m, InventoryOperationsMath.SuggestedReorderQuantity(10m, 5m, 20m));
+        Assert.Equal(15m, InventoryOperationsMath.SuggestedReorderQuantity(5m, 10m, 20m));
+        Assert.Throws<DomainException>(() =>
+            InventoryOperationsMath.ConvertQuantity(1m, 0m));
+        Assert.Throws<DomainException>(() =>
+            InventoryOperationsMath.SuggestedReorderQuantity(1m, 5m, 4m));
+    }
 }

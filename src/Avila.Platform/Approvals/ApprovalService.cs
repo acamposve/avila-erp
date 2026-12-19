@@ -231,4 +231,22 @@ public sealed class ApprovalService
             throw new ApprovalRequiredException(type, amount);
         }
     }
+
+    public async Task<bool> RequiresApprovalAsync(
+        IUnitOfWork unitOfWork,
+        string type,
+        decimal amount,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = new PlatformDbContext(
+            unitOfWork.OptionsFor<PlatformDbContext>("platform"));
+        unitOfWork.Enlist(context);
+
+        var rule = await context.ApprovalRules
+            .SingleOrDefaultAsync(
+                x => x.TenantId == unitOfWork.TenantId && x.Type == type && x.IsActive,
+                cancellationToken);
+
+        return rule is not null && amount >= rule.ThresholdAmount;
+    }
 }

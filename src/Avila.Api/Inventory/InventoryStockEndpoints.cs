@@ -16,7 +16,8 @@ public sealed record ReceiveStockRequest(
     string SourceType,
     Guid SourceId,
     Guid? SourceLineId,
-    DateOnly BusinessDate);
+    DateOnly BusinessDate,
+    Guid? LotId = null);
 
 public sealed record IssueStockRequest(
     Guid WarehouseId,
@@ -25,7 +26,8 @@ public sealed record IssueStockRequest(
     string SourceType,
     Guid SourceId,
     Guid? SourceLineId,
-    DateOnly BusinessDate);
+    DateOnly BusinessDate,
+    Guid? LotId = null);
 
 public static class InventoryStockEndpoints
 {
@@ -76,7 +78,8 @@ public static class InventoryStockEndpoints
                     request.SourceLineId,
                     idempotencyKey,
                     context.TraceIdentifier,
-                    request.BusinessDate),
+                    request.BusinessDate,
+                    request.LotId),
                 cancellationToken);
             await AuditAsync(context, "inventory.stock.receipt.posted", movement, cancellationToken);
             return Results.Created(KardexLocation(movement), movement);
@@ -127,7 +130,8 @@ public static class InventoryStockEndpoints
                     request.SourceLineId,
                     idempotencyKey,
                     context.TraceIdentifier,
-                    request.BusinessDate),
+                    request.BusinessDate,
+                    request.LotId),
                 cancellationToken);
             await AuditAsync(context, "inventory.stock.issue.posted", movement, cancellationToken);
             return Results.Created(KardexLocation(movement), movement);

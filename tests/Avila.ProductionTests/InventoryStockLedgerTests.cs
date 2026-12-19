@@ -99,7 +99,7 @@ public sealed class InventoryStockLedgerTests
             var export = await new InventoryExportContributor().ExportAsync(
                 unit,
                 new TenantExportContext(tenantA));
-            Assert.Equal(2, export.SchemaVersion);
+            Assert.Equal(3, export.SchemaVersion);
             Assert.Single(export.Records, x => x.Entity == "stock_balance");
             Assert.Equal(3, export.Records.Count(x => x.Entity == "stock_movement"));
         }

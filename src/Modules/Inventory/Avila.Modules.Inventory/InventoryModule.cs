@@ -1,4 +1,5 @@
 using Avila.Modules.Inventory.Contracts;
+using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Avila.SharedKernel;
 using Microsoft.EntityFrameworkCore;
@@ -218,6 +219,149 @@ public sealed class InventoryModule : IInventoryModule
         KardexQuery query,
         CancellationToken cancellationToken = default)
         => _stockLedger.GetKardexAsync(unitOfWork, query, cancellationToken);
+
+    public Task<UomConversionDto> CreateUomConversionAsync(
+        IUnitOfWork unitOfWork,
+        CreateUomConversionCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.CreateUomConversionAsync(unitOfWork, command, cancellationToken);
+
+    public Task<decimal> ConvertQuantityAsync(
+        IUnitOfWork unitOfWork,
+        Guid fromUnitOfMeasureId,
+        Guid toUnitOfMeasureId,
+        decimal quantity,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.ConvertQuantityAsync(
+            unitOfWork,
+            fromUnitOfMeasureId,
+            toUnitOfMeasureId,
+            quantity,
+            cancellationToken);
+
+    public Task<StockLotDto> CreateStockLotAsync(
+        IUnitOfWork unitOfWork,
+        CreateStockLotCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.CreateStockLotAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockLotBalanceDto?> GetStockLotBalanceAsync(
+        IUnitOfWork unitOfWork,
+        Guid warehouseId,
+        Guid lotId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetStockLotBalanceAsync(unitOfWork, warehouseId, lotId, cancellationToken);
+
+    public Task<IReadOnlyList<StockLotBalanceDto>> GetExpiringLotsAsync(
+        IUnitOfWork unitOfWork,
+        Guid warehouseId,
+        DateOnly expiresOnOrBefore,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetExpiringLotsAsync(
+            unitOfWork,
+            warehouseId,
+            expiresOnOrBefore,
+            cancellationToken);
+
+    public Task<ReorderPointDto> SetReorderPointAsync(
+        IUnitOfWork unitOfWork,
+        SetReorderPointCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.SetReorderPointAsync(unitOfWork, command, cancellationToken);
+
+    public Task<IReadOnlyList<LowStockDto>> GetLowStockAsync(
+        IUnitOfWork unitOfWork,
+        Guid warehouseId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetLowStockAsync(unitOfWork, warehouseId, cancellationToken);
+
+    public Task<StockReservationDto> ReserveStockAsync(
+        IUnitOfWork unitOfWork,
+        ReserveStockCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.ReserveStockAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockReservationDto> ReleaseReservationAsync(
+        IUnitOfWork unitOfWork,
+        ReleaseStockReservationCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.ReleaseReservationAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockReservationDto?> GetStockReservationAsync(
+        IUnitOfWork unitOfWork,
+        Guid reservationId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetStockReservationAsync(unitOfWork, reservationId, cancellationToken);
+
+    public Task<StockTransferDto> TransferStockAsync(
+        IUnitOfWork unitOfWork,
+        TransferStockCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.TransferStockAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockTransferDto?> GetStockTransferAsync(
+        IUnitOfWork unitOfWork,
+        Guid transferId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetStockTransferAsync(unitOfWork, transferId, cancellationToken);
+
+    public Task<StockAdjustmentDto> RequestStockAdjustmentAsync(
+        IUnitOfWork unitOfWork,
+        RequestStockAdjustmentCommand command,
+        SessionPrincipal requestedBy,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.RequestStockAdjustmentAsync(
+            unitOfWork,
+            command,
+            requestedBy,
+            cancellationToken);
+
+    public Task<StockAdjustmentDto> DecideStockAdjustmentAsync(
+        IUnitOfWork unitOfWork,
+        DecideStockAdjustmentCommand command,
+        SessionPrincipal actor,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.DecideStockAdjustmentAsync(
+            unitOfWork,
+            command,
+            actor,
+            cancellationToken);
+
+    public Task<StockAdjustmentDto> PostStockAdjustmentAsync(
+        IUnitOfWork unitOfWork,
+        PostStockAdjustmentCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.PostStockAdjustmentAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockAdjustmentDto?> GetStockAdjustmentAsync(
+        IUnitOfWork unitOfWork,
+        Guid adjustmentId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetStockAdjustmentAsync(unitOfWork, adjustmentId, cancellationToken);
+
+    public Task<StockCountDto> OpenStockCountAsync(
+        IUnitOfWork unitOfWork,
+        OpenStockCountCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.OpenStockCountAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockCountDto> RecordStockCountLineAsync(
+        IUnitOfWork unitOfWork,
+        RecordStockCountLineCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.RecordStockCountLineAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockCountDto> PostStockCountAsync(
+        IUnitOfWork unitOfWork,
+        PostStockCountCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.PostStockCountAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockCountDto?> GetStockCountAsync(
+        IUnitOfWork unitOfWork,
+        Guid countId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetStockCountAsync(unitOfWork, countId, cancellationToken);
 
     private static InventoryDbContext Context(IUnitOfWork unitOfWork)
     {
