@@ -51,7 +51,8 @@ public sealed record StockReceiptCommand(
     Guid? SourceLineId,
     string IdempotencyKey,
     string CorrelationId,
-    DateOnly BusinessDate);
+    DateOnly BusinessDate,
+    Guid? LotId = null);
 
 public sealed record StockIssueCommand(
     Guid WarehouseId,
@@ -62,7 +63,8 @@ public sealed record StockIssueCommand(
     Guid? SourceLineId,
     string IdempotencyKey,
     string CorrelationId,
-    DateOnly BusinessDate);
+    DateOnly BusinessDate,
+    Guid? LotId = null);
 
 public sealed record StockMovementDto(
     Guid Id,
@@ -80,7 +82,8 @@ public sealed record StockMovementDto(
     Guid? SourceLineId,
     string CorrelationId,
     DateOnly BusinessDate,
-    DateTimeOffset OccurredAt);
+    DateTimeOffset OccurredAt,
+    Guid? LotId = null);
 
 public sealed record StockBalanceDto(
     Guid WarehouseId,
@@ -109,7 +112,7 @@ public sealed record KardexDto(
     decimal OpeningAverageCost,
     IReadOnlyList<StockMovementDto> Lines);
 
-public interface IInventoryModule
+public partial interface IInventoryModule
 {
     Task<ItemDto> CreateItemAsync(
         IUnitOfWork unitOfWork,

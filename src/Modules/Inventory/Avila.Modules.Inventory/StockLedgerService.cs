@@ -14,7 +14,7 @@ namespace Avila.Modules.Inventory;
 /// (ADR-008): it is locked FOR UPDATE while quantity, average cost and the
 /// immutable movement are computed in the caller's transaction.
 /// </summary>
-internal sealed class StockLedgerService
+internal sealed partial class StockLedgerService
 {
     private const string ReceiptOperation = "inventory.stock.receipt";
     private const string IssueOperation = "inventory.stock.issue";
@@ -26,7 +26,19 @@ internal sealed class StockLedgerService
     {
         var normalized = ValidateReceipt(command);
         var operation = ReceiptOperation;
-        var requestHash = IdempotencyService.HashRequest(command);
+        var requestHash = IdempotencyService.HashRequest(new
+        {
+            command.WarehouseId,
+            command.ItemId,
+            command.Quantity,
+            command.UnitCost,
+            command.Currency,
+            command.SourceType,
+            command.SourceId,
+            command.SourceLineId,
+            command.BusinessDate,
+            command.LotId
+        });
         var lease = await IdempotencyService.BeginAsync(
             unitOfWork,
             command.IdempotencyKey,
@@ -58,7 +70,17 @@ internal sealed class StockLedgerService
     {
         var normalized = ValidateIssue(command);
         var operation = IssueOperation;
-        var requestHash = IdempotencyService.HashRequest(command);
+        var requestHash = IdempotencyService.HashRequest(new
+        {
+            command.WarehouseId,
+            command.ItemId,
+            command.Quantity,
+            command.SourceType,
+            command.SourceId,
+            command.SourceLineId,
+            command.BusinessDate,
+            command.LotId
+        });
         var lease = await IdempotencyService.BeginAsync(
             unitOfWork,
             command.IdempotencyKey,
@@ -208,6 +230,7 @@ internal sealed class StockLedgerService
         }
 
         await EnsureCatalogAsync(unitOfWork, normalized, cancellationToken);
+        await EnsureLotAsync(unitOfWork, normalized, cancellationToken);
 
         if (normalized.MovementType == "receipt")
         {
@@ -259,6 +282,20 @@ internal sealed class StockLedgerService
                 throw new DomainException("INVENTORY_STOCK_INSUFFICIENT");
             }
 
+            if (normalized.LotId.HasValue)
+            {
+                var lotQuantity = await LotQuantityAsync(
+                    unitOfWork,
+                    normalized.WarehouseId,
+                    normalized.ItemId,
+                    normalized.LotId.Value,
+                    cancellationToken);
+                if (!balance.AllowNegative && lotQuantity < normalized.Quantity)
+                {
+                    throw new DomainException("INVENTORY_LOT_INSUFFICIENT");
+                }
+            }
+
             unitCost = balance.AverageCost;
             averageCost = balance.AverageCost;
             movementCurrency = balance.Currency;
@@ -299,12 +336,12 @@ internal sealed class StockLedgerService
                 (id, tenant_id, warehouse_id, item_id, movement_type, quantity,
                  unit_cost, total_cost, balance_after, average_cost_after, currency,
                  source_type, source_id, source_line_id, correlation_id,
-                 business_date, occurred_at)
+                 business_date, occurred_at, lot_id)
             VALUES
                 (@id, @tenant, @warehouse, @item, @movement_type, @quantity,
                  @unit_cost, @total_cost, @balance_after, @average_cost_after, @currency,
                  @source_type, @source_id, @source_line_id, @correlation_id,
-                 @business_date, @occurred_at)
+                 @business_date, @occurred_at, @lot_id)
             """,
             unitOfWork.Connection,
             unitOfWork.Transaction))
@@ -326,6 +363,11 @@ internal sealed class StockLedgerService
             insert.Parameters.AddWithValue("correlation_id", normalized.CorrelationId);
             insert.Parameters.AddWithValue("business_date", normalized.BusinessDate);
             insert.Parameters.AddWithValue("occurred_at", now);
+            insert.Parameters.Add(
+                new NpgsqlParameter("lot_id", NpgsqlDbType.Uuid)
+                {
+                    Value = normalized.LotId.HasValue ? (object)normalized.LotId.Value : DBNull.Value
+                });
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
 
@@ -345,7 +387,8 @@ internal sealed class StockLedgerService
             normalized.SourceLineId,
             normalized.CorrelationId,
             normalized.BusinessDate,
-            now);
+            now,
+            normalized.LotId);
 
         var eventType = normalized.MovementType == "receipt"
             ? "inventory.receipt.posted"
@@ -422,6 +465,7 @@ internal sealed class StockLedgerService
             || existing.ItemId != normalized.ItemId
             || existing.Quantity != expectedQuantity
             || existing.BusinessDate != normalized.BusinessDate
+            || existing.LotId != normalized.LotId
             || (normalized.MovementType == "receipt"
                 && (existing.UnitCost != normalized.UnitCost
                     || !string.Equals(existing.Currency, normalized.Currency, StringComparison.Ordinal))))
@@ -512,7 +556,8 @@ internal sealed class StockLedgerService
             command.SourceId,
             command.SourceLineId,
             command.CorrelationId.Trim(),
-            command.BusinessDate);
+            command.BusinessDate,
+            command.LotId);
     }
 
     private static NormalizedMovement ValidateIssue(StockIssueCommand command)
@@ -537,7 +582,8 @@ internal sealed class StockLedgerService
             command.SourceId,
             command.SourceLineId,
             command.CorrelationId.Trim(),
-            command.BusinessDate);
+            command.BusinessDate,
+            command.LotId);
     }
 
     private static void ValidateSource(
@@ -598,7 +644,8 @@ internal sealed class StockLedgerService
             movement.SourceLineId == Guid.Empty ? null : movement.SourceLineId,
             movement.CorrelationId,
             movement.BusinessDate,
-            movement.OccurredAt);
+            movement.OccurredAt,
+            movement.LotId);
 
     private static InventoryDbContext Context(IUnitOfWork unitOfWork)
     {
@@ -628,5 +675,6 @@ internal sealed class StockLedgerService
         Guid SourceId,
         Guid? SourceLineId,
         string CorrelationId,
-        DateOnly BusinessDate);
+        DateOnly BusinessDate,
+        Guid? LotId);
 }

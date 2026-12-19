@@ -12,3 +12,5 @@
 
 ## Flujo obligatorio
 Crear una rama nueva `feature/t-015-inventory-controls` desde `main`. Al terminar y validar, hacer commit Conventional Commits, push y crear un PR con evidencia; solicitar aprobación a **@acamposve**. No aprobar ni fusionar el propio PR.
+
+**Estado actual (2026-12-19):** R2-04, en revisión, implementa transferencias, ajustes aprobados, reservas, conteos, lotes/vencimientos, reposición y controles de concurrencia. T-015 sigue `implemented`, pendiente de verificación humana; no se declara `verified`.
