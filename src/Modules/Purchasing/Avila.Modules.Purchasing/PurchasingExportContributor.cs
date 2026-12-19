@@ -9,7 +9,7 @@ public sealed class PurchasingExportContributor : ITenantExportContributor
 {
     public string ModuleKey => "purchasing";
     public int Order => 40;
-    public int SchemaVersion => 1;
+    public int SchemaVersion => 2;
 
     public async Task<TenantExportSection> ExportAsync(IUnitOfWork unitOfWork, TenantExportContext context, CancellationToken cancellationToken = default)
     {
@@ -37,6 +37,21 @@ public sealed class PurchasingExportContributor : ITenantExportContributor
 
         var returnLines = await db.PurchaseReturnLines.OrderBy(x => x.PurchaseReturnId).ThenBy(x => x.Id).ToListAsync(cancellationToken);
         records.AddRange(returnLines.Select(x => new TenantExportRecord("purchase_return_line", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.PurchaseReturnId, x.GoodsReceiptLineId, x.ItemId, x.LotId, x.Quantity, x.BaseQuantity, x.UnitCost, x.TotalCost }))));
+
+        var payables = await db.Payables.OrderBy(x => x.DocumentDate).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+        records.AddRange(payables.Select(x => new TenantExportRecord("payable", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.SupplierId, x.PurchaseOrderId, x.SourceType, x.SourceId, x.SourceNumber, x.EventId, x.Currency, x.DocumentDate, x.DueDate, x.Description, x.OriginalAmount, x.OpenAmount, x.Status, x.Version }))));
+
+        var payments = await db.PayablePayments.OrderBy(x => x.PaymentDate).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+        records.AddRange(payments.Select(x => new TenantExportRecord("payable_payment", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.SupplierId, x.Currency, x.PaymentDate, x.Amount, x.Reference, x.SourceType, x.SourceId, x.Status, x.Version }))));
+
+        var allocations = await db.PayableAllocations.OrderBy(x => x.PaymentId).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+        records.AddRange(allocations.Select(x => new TenantExportRecord("payable_allocation", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.PaymentId, x.PayableId, x.Amount }))));
+
+        var credits = await db.PayableCreditApplications.OrderBy(x => x.CreditPayableId).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+        records.AddRange(credits.Select(x => new TenantExportRecord("payable_credit_application", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.CreditPayableId, x.TargetPayableId, x.Amount, x.SourceType, x.SourceId }))));
+
+        var consumptions = await db.PayableEventConsumptions.OrderBy(x => x.ConsumedAt).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+        records.AddRange(consumptions.Select(x => new TenantExportRecord("payable_event_consumption", x.Id.ToString("D"), JsonSerializer.SerializeToElement(new { x.EventId, x.EventType, x.PayableId, x.ConsumedAt }))));
 
         return new TenantExportSection(ModuleKey, SchemaVersion, records);
     }

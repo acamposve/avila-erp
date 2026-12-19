@@ -35,6 +35,7 @@ builder.Services.AddScoped<IInventoryModule, InventoryModule>();
 builder.Services.AddScoped<ISalesModule, SalesModule>();
 builder.Services.AddScoped<IBillingModule, BillingModule>();
 builder.Services.AddScoped<IPurchasingModule, PurchasingModule>();
+builder.Services.AddScoped<IPayablesModule, PayablesModule>();
 builder.Services.AddScoped<SalesFlowService>();
 builder.Services.AddScoped<ITenantExportContributor, AdministrationExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, InventoryExportContributor>();
@@ -129,6 +130,7 @@ app.MapInventoryStockEndpoints();
 app.MapInventoryOperationsEndpoints();
 app.MapBillingTaxEndpoints();
 app.MapPurchasingEndpoints();
+app.MapPayablesEndpoints();
 app.MapGet("/api/v1/tenant/export", TenantExportEndpoint.HandleAsync);
 app.MapGet("/", () => Results.Ok(new
 {

@@ -85,6 +85,11 @@ GRANT SELECT, INSERT ON purchasing.goods_receipts TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON purchasing.goods_receipt_lines TO avila_app;
 GRANT SELECT, INSERT ON purchasing.purchase_returns TO avila_app;
 GRANT SELECT, INSERT ON purchasing.purchase_return_lines TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON purchasing.payables TO avila_app;
+GRANT SELECT, INSERT ON purchasing.payable_payments TO avila_app;
+GRANT SELECT, INSERT ON purchasing.payable_allocations TO avila_app;
+GRANT SELECT, INSERT ON purchasing.payable_credit_applications TO avila_app;
+GRANT SELECT, INSERT ON purchasing.payable_event_consumptions TO avila_app;
 
 -- Tenant-scoped platform tables. Audit and setting versions are append-only.
 GRANT SELECT, INSERT ON platform.audit_events TO avila_app;
