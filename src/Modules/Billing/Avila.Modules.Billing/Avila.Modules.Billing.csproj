@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Avila.Modules.Billing.Contracts\Avila.Modules.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\..\Administration\Avila.Modules.Administration.Contracts\Avila.Modules.Administration.Contracts.csproj" />
     <ProjectReference Include="..\..\..\Avila.Platform\Avila.Platform.csproj" />
     <ProjectReference Include="..\..\..\Avila.SharedKernel\Avila.SharedKernel.csproj" />
   </ItemGroup>

@@ -4,7 +4,7 @@
 **G1:** OPEN
 **R2:** implementation authorized by the approved plan
 **ADRs:** ADR-001…013 frozen for R2; changes require a new ADR
-**Current R2 state (2026-12-19):** R2-00…R2-07 merged; R2-08 in review; R2-09…R2-13 pending.
+**Current R2 state (2026-12-19):** R2-00…R2-08 merged; R2-09 in review; R2-10…R2-13 pending.
 
 ## 1. Modules and boundaries
 
@@ -102,7 +102,7 @@ completarlo no convierte la tarea en `verified` sin la evidencia completa de
 | R2-06 | T-016 | Compras y proveedores. |
 | R2-07 | T-016, T-020 (parcial) | CxP. Caja, arqueo y cierres de T-020 no están incluidos explícitamente en este hito. |
 | R2-08 | T-017 (parcial) | Ventas y reservas. Incluye límite de crédito por instrucción directa del responsable; comisiones, listas de precios, entregas y devoluciones siguen fuera. |
-| R2-09 | T-019 | Facturación fiscal, notas y snapshot. Depende de las decisiones y validaciones de T-018. |
+| R2-09 | T-019 | Facturación local, notas y snapshot. Depende de las decisiones y validaciones de T-018; proveedor, formatos y autorización siguen pendientes. |
 | R2-10 | T-020 (parcial) | CxC. Caja y arqueo de T-020 no están incluidos explícitamente en este hito. |
 | R2-11 | Sin equivalente en T-014…T-022 | Núcleo contable del plan R2; su alcance pertenece a T-023/T-024 (R3) y se trata como puente entre releases. |
 | R2-12 | Sin equivalente en T-014…T-022 | Integración contable/FX; también se relaciona con T-023/T-024 (R3). |

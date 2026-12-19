@@ -9,7 +9,7 @@ public sealed class BillingExportContributor : ITenantExportContributor
 {
     public string ModuleKey => "billing";
     public int Order => 30;
-    public int SchemaVersion => 1;
+    public int SchemaVersion => 2;
 
     public async Task<TenantExportSection> ExportAsync(
         IUnitOfWork unitOfWork,
@@ -142,6 +142,164 @@ public sealed class BillingExportContributor : ITenantExportContributor
                 x.TaxAmount,
                 x.LegalSource,
                 x.ValidationStatus
+            }))));
+
+        var invoices = await db.Invoices
+            .OrderBy(x => x.CreatedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(invoices.Select(x => new TenantExportRecord(
+            "invoice", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CompanyId,
+                x.PartyId,
+                x.OrderId,
+                x.OrderNumber,
+                x.Number,
+                x.Status,
+                x.Currency,
+                x.TaxSnapshotId,
+                x.TaxPoint,
+                x.Subtotal,
+                x.TaxTotal,
+                x.Total,
+                x.TaxValidationStatus,
+                x.CreatedBy,
+                x.CorrelationId,
+                x.CreatedAt
+            }))));
+
+        var invoiceLines = await db.InvoiceLines
+            .OrderBy(x => x.InvoiceId)
+            .ThenBy(x => x.LineNumber)
+            .ToListAsync(cancellationToken);
+        records.AddRange(invoiceLines.Select(x => new TenantExportRecord(
+            "invoice_line", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.InvoiceId,
+                x.LineNumber,
+                x.OrderLineId,
+                x.ReservationId,
+                x.ItemId,
+                x.Description,
+                x.Quantity,
+                x.UnitPrice,
+                x.DiscountAmount,
+                x.CategoryCode,
+                x.BaseAmount,
+                x.TaxTotal,
+                x.TotalAmount
+            }))));
+
+        var creditNotes = await db.CreditNotes
+            .OrderBy(x => x.CreatedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(creditNotes.Select(x => new TenantExportRecord(
+            "credit_note", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CompanyId,
+                x.PartyId,
+                x.InvoiceId,
+                x.InvoiceNumber,
+                x.Number,
+                x.Status,
+                x.Currency,
+                x.Reason,
+                x.TaxSnapshotId,
+                x.TaxValidationStatus,
+                x.Subtotal,
+                x.TaxTotal,
+                x.Total,
+                x.CreatedBy,
+                x.CorrelationId,
+                x.CreatedAt
+            }))));
+
+        var creditNoteLines = await db.CreditNoteLines
+            .OrderBy(x => x.CreditNoteId)
+            .ThenBy(x => x.LineNumber)
+            .ToListAsync(cancellationToken);
+        records.AddRange(creditNoteLines.Select(x => new TenantExportRecord(
+            "credit_note_line", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CreditNoteId,
+                x.InvoiceLineId,
+                x.LineNumber,
+                x.ItemId,
+                x.Description,
+                x.Quantity,
+                x.UnitPrice,
+                x.BaseAmount,
+                x.TaxTotal,
+                x.TotalAmount
+            }))));
+
+        var debitNotes = await db.DebitNotes
+            .OrderBy(x => x.CreatedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(debitNotes.Select(x => new TenantExportRecord(
+            "debit_note", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CompanyId,
+                x.PartyId,
+                x.InvoiceId,
+                x.InvoiceNumber,
+                x.Number,
+                x.Status,
+                x.Currency,
+                x.Reason,
+                x.TaxPoint,
+                x.TaxSnapshotId,
+                x.TaxValidationStatus,
+                x.Subtotal,
+                x.TaxTotal,
+                x.Total,
+                x.CreatedBy,
+                x.CorrelationId,
+                x.CreatedAt
+            }))));
+
+        var debitNoteLines = await db.DebitNoteLines
+            .OrderBy(x => x.DebitNoteId)
+            .ThenBy(x => x.LineNumber)
+            .ToListAsync(cancellationToken);
+        records.AddRange(debitNoteLines.Select(x => new TenantExportRecord(
+            "debit_note_line", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.DebitNoteId,
+                x.LineNumber,
+                x.ItemId,
+                x.Description,
+                x.Quantity,
+                x.UnitPrice,
+                x.DiscountAmount,
+                x.CategoryCode,
+                x.BaseAmount,
+                x.TaxTotal,
+                x.TotalAmount
+            }))));
+
+        var consumptions = await db.BillingEventConsumptions
+            .OrderBy(x => x.ConsumedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(consumptions.Select(x => new TenantExportRecord(
+            "billing_event_consumption", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.EventId,
+                x.EventType,
+                x.DocumentId,
+                x.DocumentType,
+                x.ConsumedAt
             }))));
 
         return new TenantExportSection(ModuleKey, SchemaVersion, records);

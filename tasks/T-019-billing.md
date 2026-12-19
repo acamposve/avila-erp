@@ -15,3 +15,5 @@
 Crear una rama nueva `feature/t-019-billing` desde `main`. Al terminar y validar, hacer commit Conventional Commits, push y crear un PR con evidencia; solicitar aprobación a **@acamposve**. No aprobar ni fusionar el propio PR.
 
 **Estado actual (2026-12-19):** R2-05 aporta el motor de cálculo y los snapshots de impuestos, pero no implementa emisión fiscal, numeración, notas de crédito ni adaptador de proveedor. T-019 sigue pendiente y bloqueada por las decisiones y validaciones fiscales.
+
+**Estado actual (2026-12-19):** R2-09, en revisión, implementa emisión local desde pedidos confirmados, snapshot fiscal preservado, notas de crédito parciales/totales, notas de débito y eventos de outbox para CxC. No incluye autorización/proveedor fiscal, formatos SENIAT, representación gráfica ni política de anulación; T-019 no se declara `verified` y sigue dependiendo de `DEC-002` y `DEC-007`.
