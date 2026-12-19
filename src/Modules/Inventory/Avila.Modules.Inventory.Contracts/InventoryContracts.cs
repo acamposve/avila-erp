@@ -40,6 +40,75 @@ public sealed record ItemVariantDto(Guid Id, Guid ItemId, string Sku, string Nam
 public sealed record CreateBinLocationCommand(Guid WarehouseId, string Code, string Name);
 public sealed record BinLocationDto(Guid Id, Guid WarehouseId, string Code, string Name, int Version = 1);
 
+public sealed record StockReceiptCommand(
+    Guid WarehouseId,
+    Guid ItemId,
+    decimal Quantity,
+    decimal UnitCost,
+    string Currency,
+    string SourceType,
+    Guid SourceId,
+    Guid? SourceLineId,
+    string IdempotencyKey,
+    string CorrelationId,
+    DateOnly BusinessDate);
+
+public sealed record StockIssueCommand(
+    Guid WarehouseId,
+    Guid ItemId,
+    decimal Quantity,
+    string SourceType,
+    Guid SourceId,
+    Guid? SourceLineId,
+    string IdempotencyKey,
+    string CorrelationId,
+    DateOnly BusinessDate);
+
+public sealed record StockMovementDto(
+    Guid Id,
+    Guid WarehouseId,
+    Guid ItemId,
+    string MovementType,
+    decimal Quantity,
+    decimal UnitCost,
+    decimal TotalCost,
+    string Currency,
+    decimal BalanceAfter,
+    decimal AverageCostAfter,
+    string SourceType,
+    Guid SourceId,
+    Guid? SourceLineId,
+    string CorrelationId,
+    DateOnly BusinessDate,
+    DateTimeOffset OccurredAt);
+
+public sealed record StockBalanceDto(
+    Guid WarehouseId,
+    Guid ItemId,
+    decimal Quantity,
+    decimal Reserved,
+    decimal AvailableQuantity,
+    decimal AverageCost,
+    string Currency,
+    bool AllowNegative,
+    int Version,
+    DateTimeOffset UpdatedAt);
+
+public sealed record KardexQuery(
+    Guid WarehouseId,
+    Guid ItemId,
+    DateOnly? From = null,
+    DateOnly? To = null,
+    int Offset = 0,
+    int Limit = 200);
+
+public sealed record KardexDto(
+    Guid WarehouseId,
+    Guid ItemId,
+    decimal OpeningQuantity,
+    decimal OpeningAverageCost,
+    IReadOnlyList<StockMovementDto> Lines);
+
 public interface IInventoryModule
 {
     Task<ItemDto> CreateItemAsync(
@@ -70,5 +139,26 @@ public interface IInventoryModule
     Task<BinLocationDto> CreateBinLocationAsync(
         IUnitOfWork unitOfWork,
         CreateBinLocationCommand command,
+        CancellationToken cancellationToken = default);
+
+    Task<StockMovementDto> ReceiveStockAsync(
+        IUnitOfWork unitOfWork,
+        StockReceiptCommand command,
+        CancellationToken cancellationToken = default);
+
+    Task<StockMovementDto> IssueStockAsync(
+        IUnitOfWork unitOfWork,
+        StockIssueCommand command,
+        CancellationToken cancellationToken = default);
+
+    Task<StockBalanceDto?> GetStockBalanceAsync(
+        IUnitOfWork unitOfWork,
+        Guid warehouseId,
+        Guid itemId,
+        CancellationToken cancellationToken = default);
+
+    Task<KardexDto> GetKardexAsync(
+        IUnitOfWork unitOfWork,
+        KardexQuery query,
         CancellationToken cancellationToken = default);
 }

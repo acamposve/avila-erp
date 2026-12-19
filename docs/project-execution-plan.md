@@ -2,6 +2,8 @@
 
 **Versión:** 1.0 · **Fecha:** 2026-11-08 · **Estado:** propuesta de ejecución; sin fechas comprometidas
 
+> **Estado actual (2026-12-19):** G1 está **ABIERTO de forma condicional** tras la firma del 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos y 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en esa firma (13/37). R2 está activo: R2-00…R2-02 merged, R2-03 en revisión y R2-04…R2-13 pendientes. El apartado “Punto de partida” describe la línea base del 2026-11-08 y se conserva como histórico.
+
 ## 1. Propósito y alcance
 
 Este plan convierte la línea base de producto, los releases, el backlog y los planes de hardening en una secuencia ejecutable. No reemplaza ni modifica el alcance normativo de [roadmap.md](product/roadmap.md), [releases.md](../backlog/releases.md), los requisitos ni los ADR; esos documentos siguen siendo la fuente de verdad de cada área.
@@ -45,7 +47,7 @@ El orden refleja dependencias, no fechas ni una obligación de trabajar en paral
 
 **Responsables y capacidad (2026-11-08):** @acamposve asume la propiedad de las decisiones de Arquitectura, Seguridad, Operaciones y Legal para R1. La capacidad comprometida aún no está cuantificada; no se fijan fechas ni sprints por suposición. `DEC-001` mantiene la región pendiente y `DEC-008` la validación legal.
 
-**Estado Fase 0 (2026-11-14):** T-001…T-012 verificados; T-013 con matriz R1 implementada; **G1 cerrado (NO-GO)**.
+**Estado Fase 0 (2026-11-15):** T-001…T-012 verificados; T-013 cerrado como evidencia y aceptado en la firma de G1; **G1 ABIERTO condicional** (12/12, 15+2 historias, 13+2 AC; DEC-021 expira en el Production Readiness Gate). R2 habilitado según el [plan de ejecución R2](architecture/r2-execution-plan.md).
 
 **Salida:** backlog listo, bloqueos explícitos con dueño y una línea base de estado contrastada con el repositorio. No se inicia trabajo dependiente de decisiones abiertas como si estas estuvieran aprobadas.
 

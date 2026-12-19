@@ -98,7 +98,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [backlog/releases.md](../backlog/releases.md) | Contenido y criterios de salida por release | Aprobado como línea base |
 | [backlog/sprint-backlog.md](../backlog/sprint-backlog.md) | Sprint 0 y siguientes, historias iniciales | Vivo |
 | [documentation-review.md](documentation-review.md) | Hallazgos, contradicciones resueltas, pendientes | Vivo |
-| [tasks-validation.md](tasks-validation.md) | Validación de logs y documentos por tarea (`T-001`…`T-037`) | Hallazgos abiertos |
+| [tasks-validation.md](tasks-validation.md) | Validación de logs y documentos por tarea (`T-001`…`T-037`) | Estado actual al inicio + snapshots históricos |
 
 ## 3. Reglas de mantenimiento
 

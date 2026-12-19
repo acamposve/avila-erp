@@ -4,7 +4,7 @@
 
 ÁVILA ERP es una suite ERP SaaS multiempresa y multi-tenant para PYMEs venezolanas, diseñada como un producto modular por etapas: ventas, compras, inventario, facturación fiscal, tesorería, contabilidad, punto de venta, nómina, producción, CRM e integraciones.
 
-> **Estado del repositorio:** línea base documental v1.0 (2026-11-08). Este repositorio contiene **solo documentación**. No hay código de aplicación, proyectos .NET o React, migraciones ni infraestructura. El desarrollo comienza después de aprobar las decisiones abiertas de [docs/decisions/README.md](docs/decisions/README.md).
+> **Estado del repositorio (2026-12-19):** el repositorio ya contiene implementación .NET 10, migraciones EF Core y pruebas con PostgreSQL; la interfaz React sigue pendiente. **R1 pasó G1 de forma condicional** el 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos, 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. **T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en la firma de G1** (13/37 verificados). **R2 está activo:** R2-00…R2-02 merged, R2-03 en revisión y R2-04…R2-13 pendientes. La línea base documental del 2026-11-08 se conserva como histórica. G1 abierto no autoriza despliegue ni emisión fiscal real.
 
 ---
 
@@ -90,9 +90,9 @@ Ver [backlog/releases.md](backlog/releases.md) y [docs/product/roadmap.md](docs/
 
 ## 8. Estado de decisiones y validación externa
 
-Las decisiones de hardening `D-01`…`D-18` y los ADR-007…ADR-009 están **aprobados técnicamente** (2026-11-08). La verificación con PostgreSQL 18 incluye **19 pruebas de hardening** y **2 pruebas de la rebanada R1**; el detalle está en [spike-verification-2026-11-08.md](docs/architecture/spike-verification-2026-11-08.md) y [r1-vertical-slice.md](docs/architecture/r1-vertical-slice.md). **Ningún P1 se declara cerrado** hasta completar implementación y pruebas de producción.
+Los ADR-001…ADR-013 están registrados; ADR-007…ADR-009 cuentan con aprobación técnica y ADR-009 mantiene pendiente la validación contable externa. El estado vigente de releases y compuertas vive en [releases.md](backlog/releases.md) y [r2-execution-plan.md](docs/architecture/r2-execution-plan.md): **G1 está abierto de forma condicional** y las excepciones DEC-021 expiran en el Production Readiness Gate. Los reportes históricos de spike y línea base se conservan en [spike-verification-2026-11-08.md](docs/architecture/spike-verification-2026-11-08.md) y [r1-vertical-slice.md](docs/architecture/r1-vertical-slice.md).
 
-Las materias fiscales y laborales siguen requiriendo revisión de un especialista venezolano; ver [docs/documentation-review.md](docs/documentation-review.md).
+Las materias fiscales y laborales siguen requiriendo revisión de un especialista venezolano y no se implementan definitivamente mientras falte evidencia; ver [docs/documentation-review.md](docs/documentation-review.md). DEC-002, DEC-004, DEC-006, DEC-007 y DEC-021 permanecen abiertas o con condiciones vigentes.
 
 ## 9. Licencia y propiedad
 

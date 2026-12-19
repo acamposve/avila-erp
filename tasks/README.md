@@ -32,3 +32,5 @@ Una tarea sin esos artefactos **no está validada**, aunque el código exista o 
 | R6 — Enterprise | [T-033](T-033-enterprise-decisions.md), [T-034](T-034-integrations.md), [T-035](T-035-production-crm.md), [T-036](T-036-enterprise-platform.md), [T-037](T-037-r6-gate.md) |
 
 Las tareas de compuerta preparan y registran evidencia; el cierre del release requiere la decisión humana pertinente y todos los criterios de [releases](../backlog/releases.md). Una aprobación del PR por sí sola no abre la compuerta.
+
+**Mapeo R2:** los hitos `R2-00`…`R2-13` del [plan R2](../docs/architecture/r2-execution-plan.md) no equivalen uno a uno a `T-014`…`T-022`. El [mapeo explícito de alcance](../docs/architecture/r2-execution-plan.md#7-mapeo-con-el-plan-t-014t-022) distingue lo cubierto, lo parcial y los huecos; completar un hito no verifica automáticamente una tarea.

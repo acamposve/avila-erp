@@ -26,5 +26,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Avila.IntegrationTests/Avila.IntegrationTests.csproj" />
     <Project Path="tests/Avila.ProductionTests/Avila.ProductionTests.csproj" />
+    <Project Path="tests/Avila.UnitTests/Avila.UnitTests.csproj" />
   </Folder>
 </Solution>
