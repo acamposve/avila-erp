@@ -144,6 +144,11 @@ public partial interface IInventoryModule
         CreateBinLocationCommand command,
         CancellationToken cancellationToken = default);
 
+    Task<ItemDto?> GetItemAsync(
+        IUnitOfWork unitOfWork,
+        Guid itemId,
+        CancellationToken cancellationToken = default);
+
     Task<StockMovementDto> ReceiveStockAsync(
         IUnitOfWork unitOfWork,
         StockReceiptCommand command,

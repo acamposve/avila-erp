@@ -29,7 +29,7 @@ public sealed class RlsPolicyTests
                  AND t.table_name = c.table_name
                  AND t.table_type = 'BASE TABLE'
                 WHERE c.column_name = 'tenant_id'
-                  AND c.table_schema IN ('admin', 'inventory', 'sales', 'billing', 'platform')
+                  AND c.table_schema IN ('admin', 'inventory', 'sales', 'billing', 'purchasing', 'platform')
             ) actual
             WHERE NOT EXISTS (
                 SELECT 1
@@ -77,7 +77,7 @@ public sealed class RlsPolicyTests
                  AND t.table_name = c.table_name
                  AND t.table_type = 'BASE TABLE'
                 WHERE c.column_name = 'tenant_id'
-                  AND c.table_schema IN ('admin', 'inventory', 'sales', 'billing', 'platform')
+                  AND c.table_schema IN ('admin', 'inventory', 'sales', 'billing', 'purchasing', 'platform')
             ) actual
             """));
     }

@@ -230,7 +230,7 @@ public sealed class TenancyHardeningTests
                    ) AS has_policy
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname IN ('admin', 'inventory', 'sales', 'billing', 'platform')
+            WHERE n.nspname IN ('admin', 'inventory', 'sales', 'billing', 'purchasing', 'platform')
               AND c.relkind = 'r'
               AND EXISTS (
                   SELECT 1

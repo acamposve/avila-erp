@@ -23,6 +23,10 @@
     <Project Path="src/Modules/Sales/Avila.Modules.Sales.Contracts/Avila.Modules.Sales.Contracts.csproj" />
     <Project Path="src/Modules/Sales/Avila.Modules.Sales/Avila.Modules.Sales.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Purchasing/">
+    <Project Path="src/Modules/Purchasing/Avila.Modules.Purchasing.Contracts/Avila.Modules.Purchasing.Contracts.csproj" />
+    <Project Path="src/Modules/Purchasing/Avila.Modules.Purchasing/Avila.Modules.Purchasing.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Avila.IntegrationTests/Avila.IntegrationTests.csproj" />
     <Project Path="tests/Avila.ProductionTests/Avila.ProductionTests.csproj" />

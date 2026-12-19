@@ -66,6 +66,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [architecture/integration-strategy.md](architecture/integration-strategy.md) | API, eventos, webhooks, terceros | Aprobado como línea base |
 | [architecture/testing-strategy.md](architecture/testing-strategy.md) | Pirámide, aislamiento, concurrencia, CI | Aprobado como línea base |
 | [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | R2-05 en revisión; validación externa pendiente |
+| [architecture/purchasing-engine.md](architecture/purchasing-engine.md) | Proveedores, órdenes, recepciones, devoluciones y hooks de CxP/costo | R2-06 en revisión; factura/tres vías pendientes |
 | [domain/domain-model.md](domain/domain-model.md) | Contextos, agregados, eventos, ownership | Aprobado como línea base |
 | [domain/administration.md](domain/administration.md) | Organización, empresas, usuarios, permisos | Aprobado como línea base |
 | [domain/sales.md](domain/sales.md) | Cotización a cobro | Aprobado como línea base |
