@@ -1,0 +1,8 @@
+Date: 2026-12-19T07:46:00-03:00
+OS: Fedora Linux 45 (Workstation Edition)
+.NET SDK: 10.0.115
+EF Core packages: 10.0.3
+PostgreSQL image: docker.io/library/postgres:18-alpine
+Container runtime: Podman 6.2.1 (rootless, Docker-compatible API)
+Testcontainers.PostgreSql: 4.16.0
+Test mode: PostgreSQL Testcontainer; TESTCONTAINERS_RYUK_DISABLED=true
