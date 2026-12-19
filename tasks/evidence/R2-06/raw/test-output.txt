@@ -1,0 +1,39 @@
+  Avila.SharedKernel -> /home/alexcampos/projects/avila-erp/src/Avila.SharedKernel/bin/Debug/net10.0/Avila.SharedKernel.dll
+  Avila.Spike -> /home/alexcampos/projects/avila-erp/src/Avila.Spike/bin/Debug/net10.0/Avila.Spike.dll
+  Avila.Platform -> /home/alexcampos/projects/avila-erp/src/Avila.Platform/bin/Debug/net10.0/Avila.Platform.dll
+  Avila.Modules.Sales.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Sales/Avila.Modules.Sales.Contracts/bin/Debug/net10.0/Avila.Modules.Sales.Contracts.dll
+  Avila.IntegrationTests -> /home/alexcampos/projects/avila-erp/tests/Avila.IntegrationTests/bin/Debug/net10.0/Avila.IntegrationTests.dll
+Serie de pruebas para /home/alexcampos/projects/avila-erp/tests/Avila.IntegrationTests/bin/Debug/net10.0/Avila.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+  Avila.Modules.Administration.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Administration/Avila.Modules.Administration.Contracts/bin/Debug/net10.0/Avila.Modules.Administration.Contracts.dll
+  Avila.Modules.Billing.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Billing/Avila.Modules.Billing.Contracts/bin/Debug/net10.0/Avila.Modules.Billing.Contracts.dll
+Versión 18.0.2 (x64) de VSTest
+
+Iniciando la ejecución de pruebas, espere...
+1 archivos de prueba en total coincidieron con el patrón especificado.
+  Avila.Modules.Administration -> /home/alexcampos/projects/avila-erp/src/Modules/Administration/Avila.Modules.Administration/bin/Debug/net10.0/Avila.Modules.Administration.dll
+
+Correctas! - Con error:     0, Superado:    19, Omitido:     0, Total:    19, Duración: 7 s - Avila.IntegrationTests.dll (net10.0)
+  Avila.Modules.Purchasing.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Purchasing/Avila.Modules.Purchasing.Contracts/bin/Debug/net10.0/Avila.Modules.Purchasing.Contracts.dll
+  Avila.Modules.Inventory.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Inventory/Avila.Modules.Inventory.Contracts/bin/Debug/net10.0/Avila.Modules.Inventory.Contracts.dll
+  Avila.Modules.Billing -> /home/alexcampos/projects/avila-erp/src/Modules/Billing/Avila.Modules.Billing/bin/Debug/net10.0/Avila.Modules.Billing.dll
+  Avila.Modules.Inventory -> /home/alexcampos/projects/avila-erp/src/Modules/Inventory/Avila.Modules.Inventory/bin/Debug/net10.0/Avila.Modules.Inventory.dll
+  Avila.Modules.Sales -> /home/alexcampos/projects/avila-erp/src/Modules/Sales/Avila.Modules.Sales/bin/Debug/net10.0/Avila.Modules.Sales.dll
+  Avila.Application -> /home/alexcampos/projects/avila-erp/src/Avila.Application/bin/Debug/net10.0/Avila.Application.dll
+  Avila.Modules.Purchasing -> /home/alexcampos/projects/avila-erp/src/Modules/Purchasing/Avila.Modules.Purchasing/bin/Debug/net10.0/Avila.Modules.Purchasing.dll
+  Avila.UnitTests -> /home/alexcampos/projects/avila-erp/tests/Avila.UnitTests/bin/Debug/net10.0/Avila.UnitTests.dll
+Serie de pruebas para /home/alexcampos/projects/avila-erp/tests/Avila.UnitTests/bin/Debug/net10.0/Avila.UnitTests.dll (.NETCoreApp,Version=v10.0)
+Versión 18.0.2 (x64) de VSTest
+
+Iniciando la ejecución de pruebas, espere...
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:     9, Omitido:     0, Total:     9, Duración: 31 ms - Avila.UnitTests.dll (net10.0)
+  Avila.Api -> /home/alexcampos/projects/avila-erp/src/Avila.Api/bin/Debug/net10.0/Avila.Api.dll
+  Avila.ProductionTests -> /home/alexcampos/projects/avila-erp/tests/Avila.ProductionTests/bin/Debug/net10.0/Avila.ProductionTests.dll
+Serie de pruebas para /home/alexcampos/projects/avila-erp/tests/Avila.ProductionTests/bin/Debug/net10.0/Avila.ProductionTests.dll (.NETCoreApp,Version=v10.0)
+Versión 18.0.2 (x64) de VSTest
+
+Iniciando la ejecución de pruebas, espere...
+1 archivos de prueba en total coincidieron con el patrón especificado.
+
+Correctas! - Con error:     0, Superado:   118, Omitido:     0, Total:   118, Duración: 19 s - Avila.ProductionTests.dll (net10.0)
