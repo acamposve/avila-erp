@@ -165,6 +165,83 @@ public sealed class BillingEventConsumption
     public DateTimeOffset ConsumedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+
+public sealed class Receivable
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid PartyId { get; set; }
+    public Guid InvoiceId { get; set; }
+    public string InvoiceNumber { get; set; } = string.Empty;
+    public Guid? OrderId { get; set; }
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public string SourceNumber { get; set; } = string.Empty;
+    public Guid? EventId { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public DateOnly DocumentDate { get; set; }
+    public DateOnly? DueDate { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal OriginalAmount { get; set; }
+    public decimal OpenAmount { get; set; }
+    public string Status { get; set; } = "open";
+    public int Version { get; set; } = 1;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class ReceivableCollection
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid PartyId { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public DateOnly CollectionDate { get; set; }
+    public decimal Amount { get; set; }
+    public string Reference { get; set; } = string.Empty;
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public string Status { get; set; } = "posted";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public int Version { get; set; } = 1;
+}
+
+public sealed class ReceivableAllocation
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CollectionId { get; set; }
+    public Guid ReceivableId { get; set; }
+    public decimal Amount { get; set; }
+}
+
+public sealed class ReceivableCreditApplication
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CreditReceivableId { get; set; }
+    public Guid TargetReceivableId { get; set; }
+    public decimal Amount { get; set; }
+    public string SourceType { get; set; } = string.Empty;
+    public Guid SourceId { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class ReceivableEventConsumption
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid EventId { get; set; }
+    public string EventType { get; set; } = string.Empty;
+    public Guid ReceivableId { get; set; }
+    public DateTimeOffset ConsumedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class BillingDbContext : DbContext
 {
     public BillingDbContext(DbContextOptions<BillingDbContext> options) : base(options)
@@ -185,6 +262,11 @@ public sealed class BillingDbContext : DbContext
     public DbSet<DebitNote> DebitNotes => Set<DebitNote>();
     public DbSet<DebitNoteLine> DebitNoteLines => Set<DebitNoteLine>();
     public DbSet<BillingEventConsumption> BillingEventConsumptions => Set<BillingEventConsumption>();
+    public DbSet<Receivable> Receivables => Set<Receivable>();
+    public DbSet<ReceivableCollection> ReceivableCollections => Set<ReceivableCollection>();
+    public DbSet<ReceivableAllocation> ReceivableAllocations => Set<ReceivableAllocation>();
+    public DbSet<ReceivableCreditApplication> ReceivableCreditApplications => Set<ReceivableCreditApplication>();
+    public DbSet<ReceivableEventConsumption> ReceivableEventConsumptions => Set<ReceivableEventConsumption>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -604,6 +686,149 @@ public sealed class BillingDbContext : DbContext
             entity.Property(x => x.DocumentType).HasColumnName("document_type").HasMaxLength(40);
             entity.Property(x => x.ConsumedAt).HasColumnName("consumed_at");
             entity.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique();
+        });
+
+        modelBuilder.Entity<Receivable>(entity =>
+        {
+            entity.ToTable("receivables", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_receivables_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_receivables_original", "original_amount <> 0");
+                table.HasCheckConstraint(
+                    "ck_receivables_open",
+                    "(original_amount > 0 AND open_amount >= 0 AND open_amount <= original_amount) OR (original_amount < 0 AND open_amount <= 0 AND open_amount >= original_amount)");
+                table.HasCheckConstraint("ck_receivables_status", "status IN ('open','partial','settled')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CompanyId).HasColumnName("company_id");
+            entity.Property(x => x.PartyId).HasColumnName("party_id");
+            entity.Property(x => x.InvoiceId).HasColumnName("invoice_id");
+            entity.Property(x => x.InvoiceNumber).HasColumnName("invoice_number").HasMaxLength(48);
+            entity.Property(x => x.OrderId).HasColumnName("order_id");
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.SourceNumber).HasColumnName("source_number").HasMaxLength(48);
+            entity.Property(x => x.EventId).HasColumnName("event_id");
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.DocumentDate).HasColumnName("document_date").HasColumnType("date");
+            entity.Property(x => x.DueDate).HasColumnName("due_date").HasColumnType("date");
+            entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(300);
+            entity.Property(x => x.OriginalAmount).HasColumnName("original_amount").HasPrecision(19, 4);
+            entity.Property(x => x.OpenAmount).HasColumnName("open_amount").HasPrecision(19, 4);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(x => x.Version).HasColumnName("version").IsConcurrencyToken();
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.SourceType, x.SourceId }).IsUnique();
+            entity.HasIndex(x => new { x.TenantId, x.CompanyId, x.PartyId, x.Status });
+            entity.HasIndex(x => new { x.TenantId, x.InvoiceId });
+            entity.HasOne<Invoice>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.InvoiceId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ReceivableCollection>(entity =>
+        {
+            entity.ToTable("receivable_collections", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_receivable_collections_amount", "amount > 0");
+                table.HasCheckConstraint("ck_receivable_collections_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_receivable_collections_status", "status IN ('posted')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CompanyId).HasColumnName("company_id");
+            entity.Property(x => x.PartyId).HasColumnName("party_id");
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.CollectionDate).HasColumnName("collection_date").HasColumnType("date");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.Property(x => x.Reference).HasColumnName("reference").HasMaxLength(120);
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.Property(x => x.Version).HasColumnName("version").IsConcurrencyToken();
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.SourceType, x.SourceId }).IsUnique();
+        });
+
+        modelBuilder.Entity<ReceivableAllocation>(entity =>
+        {
+            entity.ToTable("receivable_allocations", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_receivable_allocations_amount", "amount > 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CollectionId).HasColumnName("collection_id");
+            entity.Property(x => x.ReceivableId).HasColumnName("receivable_id");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.HasIndex(x => new { x.TenantId, x.CollectionId, x.ReceivableId }).IsUnique();
+            entity.HasOne<ReceivableCollection>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.CollectionId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Receivable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.ReceivableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ReceivableCreditApplication>(entity =>
+        {
+            entity.ToTable("receivable_credit_applications", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_receivable_credit_applications_amount", "amount > 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CreditReceivableId).HasColumnName("credit_receivable_id");
+            entity.Property(x => x.TargetReceivableId).HasColumnName("target_receivable_id");
+            entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.Property(x => x.SourceType).HasColumnName("source_type").HasMaxLength(64);
+            entity.Property(x => x.SourceId).HasColumnName("source_id");
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasOne<Receivable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.CreditReceivableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Receivable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.TargetReceivableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ReceivableEventConsumption>(entity =>
+        {
+            entity.ToTable("receivable_event_consumptions", "billing");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.EventId).HasColumnName("event_id");
+            entity.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(120);
+            entity.Property(x => x.ReceivableId).HasColumnName("receivable_id");
+            entity.Property(x => x.ConsumedAt).HasColumnName("consumed_at");
+            entity.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique();
+            entity.HasOne<Receivable>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.ReceivableId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
