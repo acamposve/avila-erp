@@ -132,7 +132,7 @@ La validación de una tarea comprueba:
 
 ## 9. Relación con los informes existentes
 
-- [Validación actual de tareas](../../docs/tasks-validation.md): 0 de 37 completamente validadas.
+- [Validación de tareas](../../docs/tasks-validation.md): estado actual al inicio y snapshots históricos; el conteo de 0/37 corresponde al baseline del 2026-11-08.
 - [Plan de ejecución](../../docs/project-execution-plan.md): fases, dependencias y compuertas.
 - [Plan de hardening](../../docs/architecture/architecture-hardening-plan.md): pruebas de aislamiento, concurrencia y migraciones.
 - [Estrategia de pruebas](../../docs/architecture/testing-strategy.md): niveles y CI.

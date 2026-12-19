@@ -81,3 +81,40 @@ Detailed PR acceptance criteria live in `tasks/evidence/R2-00/r2-execution-plan.
 - ADR-009 external accounting validation before production posting.
 - DEC-005 ratification before multi-currency pilot.
 - No production deploy/shared migration without explicit authorization.
+
+## 7. Mapeo con el plan T-014…T-022
+
+Este mapeo es de **alcance**, no de estado ni de cierre automático. Los hitos `R2-00`…`R2-13`
+son PRs atómicos del plan R2; las tareas `T-014`…`T-022` son unidades del plan general con
+criterios de aceptación propios. Un hito `R2` puede cubrir solo una parte de una tarea, y
+completarlo no convierte la tarea en `verified` sin la evidencia completa de
+[`tasks/evidence/README.md`](../../tasks/evidence/README.md).
+
+| Hito R2 | Tarea(s) relacionada(s) | Alcance cubierto y brecha |
+|---|---|---|
+| R2-00 | Ninguna directa | Gobierno, límites y convenciones R2. No cuenta como avance de T-014…T-022. |
+| R2-01 | Ninguna directa | Dinero, moneda, outbox y conformidad. Habilitador común; no verifica una tarea T. |
+| R2-02 | T-014 (parcial) | Catálogo, UoM, almacenes, ubicaciones y variantes. Las conversiones de UoM siguen pendientes. |
+| R2-03 | T-014 (parcial), T-015 (subconjunto) | Saldos, movimientos, kardex, valoración e idempotencia/bloqueo. No cubre transferencias, ajustes, reservas, conteos, lotes ni reposición. |
+| R2-04 | T-015 | Operaciones de inventario: transferencias, ajustes aprobados, reservas, conteos, lotes/vencimientos y reposición. |
+| R2-05 | T-018, T-019 | Motor de reglas fiscales como datos. No resuelve DEC-002/007 ni permite inventar tasas; la validación externa sigue bloqueando la emisión real. |
+| R2-06 | T-016 | Compras y proveedores. |
+| R2-07 | T-016, T-020 (parcial) | CxP. Caja, arqueo y cierres de T-020 no están incluidos explícitamente en este hito. |
+| R2-08 | T-017 (parcial) | Ventas y reservas. Límite de crédito y comisiones de T-017 no quedan cubiertos solo por este hito. |
+| R2-09 | T-019 | Facturación fiscal, notas y snapshot. Depende de las decisiones y validaciones de T-018. |
+| R2-10 | T-020 (parcial) | CxC. Caja y arqueo de T-020 no están incluidos explícitamente en este hito. |
+| R2-11 | Sin equivalente en T-014…T-022 | Núcleo contable del plan R2; su alcance pertenece a T-023/T-024 (R3) y se trata como puente entre releases. |
+| R2-12 | Sin equivalente en T-014…T-022 | Integración contable/FX; también se relaciona con T-023/T-024 (R3). |
+| R2-13 | T-022 | Piloto y compuerta G2. T-021 no tiene hito R2 dedicado: importación y reportes operativos siguen fuera de la secuencia aprobada. |
+
+Consecuencias del mapeo:
+
+1. `R2-00` y `R2-01` son habilitadores y no cuentan como cumplimiento de `T-014`…`T-022`.
+2. `R2-11` y `R2-12` no tienen tarea equivalente en `T-014`…`T-022`; solapan el alcance de
+   contabilidad de R3.
+3. `T-021` no tiene hito R2 asignado en este plan; importación y reportes operativos requieren
+   refinamiento y no se declaran cubiertos por R2-13.
+4. El cierre de un hito R2 no marca una tarea T como terminada si queda alcance fuera de su
+   criterio de aceptación.
+5. DEC-002, DEC-004, DEC-006, DEC-007 y DEC-021 permanecen abiertos o condicionados; este
+   mapeo no los resuelve.

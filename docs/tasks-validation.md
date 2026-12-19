@@ -4,6 +4,15 @@
 **Question:** does each task generate **logs** and **documents in the code**?
 **Verdict at validation time:** **No — 0 of 37 tasks were fully validated.**
 
+> **Current status (2026-12-19) — supersedes the historical snapshots below.**
+>
+> - **G1 is conditionally OPEN.** It was signed by @acamposve on 2026-11-15: **12/12 gate criteria**, **15/17 stories PASS + 2 deferrals**, **13/15 AC PASS + 2 deferrals**. The DEC-021 exceptions expire at the Production Readiness Gate. This does not authorize deployment or real fiscal emission ([release record](../backlog/releases.md#L43)).
+> - **T-001…T-012 are `verified`.** **T-013** completed its evidence package and the gate evidence was accepted in the G1 sign-off; its historical NO-GO matrix is superseded by the R1-REM-14 evidence and that sign-off. Current verified count: **13/37**.
+> - **R2 is active:** R2-00, R2-01 and R2-02 are merged; R2-03 is in review; R2-04…R2-13 are pending. T-014…T-037 are not fully verified; T-014 has partial delivery (R2-02 catalog plus R2-03 stock ledger) but still lacks UoM conversions.
+> - The validation snapshot and updates below are **historical records** from 2026-11-08, 2026-11-14 and the pre-sign-off 2026-11-15 state. Statements there that G1 is closed or that the count is 12/37 must be read in that historical context.
+
+### Historical updates (superseded by current status above)
+
 > **Update 2026-11-15 (R1-REM-14):** los 13 remediaciones R1 están merged en `main` (`2591a4e`). La matriz final da **12/12 criterios PASS** a nivel código/ensayo; **G1 sigue CERRADO** hasta firma explícita de @acamposve. Rollup: 14/17 historias PASS, 7/15 AC PASS. Ver [matriz final](../tasks/evidence/R1-REM-14/r1-gate-matrix.md).
 >
 > **Update 2026-11-14 (T-013):** T-001…T-012 are **`verified`** after PRs #3, #5, #6, #7, #8, #9, #10, #11, #12, #13, #14 and #15 merged. T-013 has the R1 gate matrix and is `implemented`, pending review. **G1 remains CLOSED (NO-GO): 3 PASS, 8 PARTIAL, 1 FAIL.** Verified count: **12/37**. The validation snapshot below is preserved, with the T-001…T-013 rows updated.
@@ -53,7 +62,7 @@ Tasks whose purpose is a decision, review or gate may substitute a decision reco
 
 ---
 
-## 4. Summary
+## 4. Summary (historical snapshot — superseded)
 
 | Status | Count | Tasks |
 |---|---:|---|
@@ -203,7 +212,7 @@ The first thirteen packages now exist: T-001…T-012 verified and T-013 implemen
 
 ---
 
-## 11. Framework status added after this validation
+## 11. Framework status added after this validation (historical — superseded)
 
 - The task plan, project execution plan and this report are committed.
 - [`tasks/evidence/README.md`](../tasks/evidence/README.md) defines the required evidence package and status model.
