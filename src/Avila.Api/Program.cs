@@ -118,6 +118,7 @@ app.MapIdentityEndpoints();
 app.MapAuditEndpoints();
 app.MapAdministrationEndpoints();
 app.MapInventoryCatalogEndpoints();
+app.MapInventoryStockEndpoints();
 app.MapGet("/api/v1/tenant/export", TenantExportEndpoint.HandleAsync);
 app.MapGet("/", () => Results.Ok(new
 {

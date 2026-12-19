@@ -7,6 +7,8 @@ namespace Avila.Modules.Inventory;
 
 public sealed class InventoryModule : IInventoryModule
 {
+    private readonly StockLedgerService _stockLedger = new();
+
     public async Task<ItemDto> CreateItemAsync(
         IUnitOfWork unitOfWork,
         CreateItemCommand command,
@@ -191,6 +193,31 @@ public sealed class InventoryModule : IInventoryModule
         await context.SaveChangesAsync(cancellationToken);
         return new BinLocationDto(bin.Id, bin.WarehouseId, bin.Code, bin.Name);
     }
+
+    public Task<StockMovementDto> ReceiveStockAsync(
+        IUnitOfWork unitOfWork,
+        StockReceiptCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.ReceiveAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockMovementDto> IssueStockAsync(
+        IUnitOfWork unitOfWork,
+        StockIssueCommand command,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.IssueAsync(unitOfWork, command, cancellationToken);
+
+    public Task<StockBalanceDto?> GetStockBalanceAsync(
+        IUnitOfWork unitOfWork,
+        Guid warehouseId,
+        Guid itemId,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetBalanceAsync(unitOfWork, warehouseId, itemId, cancellationToken);
+
+    public Task<KardexDto> GetKardexAsync(
+        IUnitOfWork unitOfWork,
+        KardexQuery query,
+        CancellationToken cancellationToken = default)
+        => _stockLedger.GetKardexAsync(unitOfWork, query, cancellationToken);
 
     private static InventoryDbContext Context(IUnitOfWork unitOfWork)
     {
