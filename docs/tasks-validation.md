@@ -8,7 +8,7 @@
 >
 > - **G1 is conditionally OPEN.** It was signed by @acamposve on 2026-11-15: **12/12 gate criteria**, **15/17 stories PASS + 2 deferrals**, **13/15 AC PASS + 2 deferrals**. The DEC-021 exceptions expire at the Production Readiness Gate. This does not authorize deployment or real fiscal emission ([release record](../backlog/releases.md#L43)).
 > - **T-001…T-012 are `verified`.** **T-013** completed its evidence package and the gate evidence was accepted in the G1 sign-off; its historical NO-GO matrix is superseded by the R1-REM-14 evidence and that sign-off. Current verified count: **13/37**.
-> - **R2 is active:** R2-00, R2-01 and R2-02 are merged; R2-03 is in review; R2-04…R2-13 are pending. T-014…T-037 are not fully verified; T-014 has partial delivery (R2-02 catalog plus R2-03 stock ledger) but still lacks UoM conversions.
+> - **R2 is active:** R2-00, R2-01 and R2-02 are merged; R2-03 is in review; R2-04…R2-13 are pending. T-014…T-037 are not fully verified; T-014 has R2-02 catalog scope merged and the R2-03 stock-ledger scope in review, but still lacks explicit UoM conversions.
 > - The validation snapshot and updates below are **historical records** from 2026-11-08, 2026-11-14 and the pre-sign-off 2026-11-15 state. Statements there that G1 is closed or that the count is 12/37 must be read in that historical context.
 
 ### Historical updates (superseded by current status above)
