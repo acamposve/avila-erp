@@ -31,6 +31,140 @@ public sealed class InvoiceDraftLine
     public decimal LineTotal { get; set; }
 }
 
+
+public sealed class Invoice
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid PartyId { get; set; }
+    public Guid OrderId { get; set; }
+    public string OrderNumber { get; set; } = string.Empty;
+    public string Number { get; set; } = string.Empty;
+    public string Status { get; set; } = "issued";
+    public string Currency { get; set; } = string.Empty;
+    public Guid TaxSnapshotId { get; set; }
+    public DateTimeOffset TaxPoint { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal Total { get; set; }
+    public string TaxValidationStatus { get; set; } = string.Empty;
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public List<InvoiceLine> Lines { get; set; } = [];
+}
+
+public sealed class InvoiceLine
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid InvoiceId { get; set; }
+    public int LineNumber { get; set; }
+    public Guid OrderLineId { get; set; }
+    public Guid? ReservationId { get; set; }
+    public Guid ItemId { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public string? CategoryCode { get; set; }
+    public decimal BaseAmount { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal TotalAmount { get; set; }
+}
+
+public sealed class CreditNote
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid PartyId { get; set; }
+    public Guid InvoiceId { get; set; }
+    public string InvoiceNumber { get; set; } = string.Empty;
+    public string Number { get; set; } = string.Empty;
+    public string Status { get; set; } = "issued";
+    public string Currency { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+    public Guid TaxSnapshotId { get; set; }
+    public string TaxValidationStatus { get; set; } = string.Empty;
+    public decimal Subtotal { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal Total { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public List<CreditNoteLine> Lines { get; set; } = [];
+}
+
+public sealed class CreditNoteLine
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CreditNoteId { get; set; }
+    public Guid InvoiceLineId { get; set; }
+    public int LineNumber { get; set; }
+    public Guid ItemId { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal BaseAmount { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal TotalAmount { get; set; }
+}
+
+public sealed class DebitNote
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid PartyId { get; set; }
+    public Guid InvoiceId { get; set; }
+    public string InvoiceNumber { get; set; } = string.Empty;
+    public string Number { get; set; } = string.Empty;
+    public string Status { get; set; } = "issued";
+    public string Currency { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+    public DateTimeOffset TaxPoint { get; set; }
+    public Guid TaxSnapshotId { get; set; }
+    public string TaxValidationStatus { get; set; } = string.Empty;
+    public decimal Subtotal { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal Total { get; set; }
+    public Guid CreatedBy { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public List<DebitNoteLine> Lines { get; set; } = [];
+}
+
+public sealed class DebitNoteLine
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid DebitNoteId { get; set; }
+    public int LineNumber { get; set; }
+    public Guid? ItemId { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public string? CategoryCode { get; set; }
+    public decimal BaseAmount { get; set; }
+    public decimal TaxTotal { get; set; }
+    public decimal TotalAmount { get; set; }
+}
+
+public sealed class BillingEventConsumption
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid EventId { get; set; }
+    public string EventType { get; set; } = string.Empty;
+    public Guid DocumentId { get; set; }
+    public string DocumentType { get; set; } = string.Empty;
+    public DateTimeOffset ConsumedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class BillingDbContext : DbContext
 {
     public BillingDbContext(DbContextOptions<BillingDbContext> options) : base(options)
@@ -44,6 +178,13 @@ public sealed class BillingDbContext : DbContext
     public DbSet<TaxSnapshot> TaxSnapshots => Set<TaxSnapshot>();
     public DbSet<TaxSnapshotLine> TaxSnapshotLines => Set<TaxSnapshotLine>();
     public DbSet<TaxSnapshotTax> TaxSnapshotTaxes => Set<TaxSnapshotTax>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
+    public DbSet<CreditNote> CreditNotes => Set<CreditNote>();
+    public DbSet<CreditNoteLine> CreditNoteLines => Set<CreditNoteLine>();
+    public DbSet<DebitNote> DebitNotes => Set<DebitNote>();
+    public DbSet<DebitNoteLine> DebitNoteLines => Set<DebitNoteLine>();
+    public DbSet<BillingEventConsumption> BillingEventConsumptions => Set<BillingEventConsumption>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -235,6 +376,234 @@ public sealed class BillingDbContext : DbContext
                 .HasForeignKey(x => new { x.TenantId, x.RuleVersionId })
                 .HasPrincipalKey(x => new { x.TenantId, x.Id })
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Invoice>(entity =>
+        {
+            entity.ToTable("invoices", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_invoices_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_invoices_subtotal", "subtotal >= 0");
+                table.HasCheckConstraint("ck_invoices_tax_total", "tax_total >= 0");
+                table.HasCheckConstraint("ck_invoices_total", "total = subtotal + tax_total");
+                table.HasCheckConstraint("ck_invoices_status", "status IN ('issued')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CompanyId).HasColumnName("company_id");
+            entity.Property(x => x.PartyId).HasColumnName("party_id");
+            entity.Property(x => x.OrderId).HasColumnName("order_id");
+            entity.Property(x => x.OrderNumber).HasColumnName("order_number").HasMaxLength(48);
+            entity.Property(x => x.Number).HasColumnName("number").HasMaxLength(48);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(24);
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.TaxSnapshotId).HasColumnName("tax_snapshot_id");
+            entity.Property(x => x.TaxPoint).HasColumnName("tax_point");
+            entity.Property(x => x.Subtotal).HasColumnName("subtotal").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.Total).HasColumnName("total").HasPrecision(19, 4);
+            entity.Property(x => x.TaxValidationStatus).HasColumnName("tax_validation_status").HasMaxLength(80);
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.OrderId }).IsUnique();
+            entity.HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
+            entity.HasOne<TaxSnapshot>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.TaxSnapshotId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InvoiceLine>(entity =>
+        {
+            entity.ToTable("invoice_lines", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_invoice_lines_quantity", "quantity > 0");
+                table.HasCheckConstraint("ck_invoice_lines_amounts", "base_amount >= 0 AND tax_total >= 0 AND total_amount = base_amount + tax_total");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.InvoiceId).HasColumnName("invoice_id");
+            entity.Property(x => x.LineNumber).HasColumnName("line_number");
+            entity.Property(x => x.OrderLineId).HasColumnName("order_line_id");
+            entity.Property(x => x.ReservationId).HasColumnName("reservation_id");
+            entity.Property(x => x.ItemId).HasColumnName("item_id");
+            entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(240);
+            entity.Property(x => x.Quantity).HasColumnName("quantity").HasPrecision(19, 6);
+            entity.Property(x => x.UnitPrice).HasColumnName("unit_price").HasPrecision(19, 4);
+            entity.Property(x => x.DiscountAmount).HasColumnName("discount_amount").HasPrecision(19, 4);
+            entity.Property(x => x.CategoryCode).HasColumnName("category_code").HasMaxLength(64);
+            entity.Property(x => x.BaseAmount).HasColumnName("base_amount").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.TotalAmount).HasColumnName("total_amount").HasPrecision(19, 4);
+            entity.HasAlternateKey(x => new { x.TenantId, x.Id });
+            entity.HasIndex(x => new { x.TenantId, x.InvoiceId, x.LineNumber }).IsUnique();
+            entity.HasOne<Invoice>()
+                .WithMany(x => x.Lines)
+                .HasForeignKey(x => new { x.TenantId, x.InvoiceId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CreditNote>(entity =>
+        {
+            entity.ToTable("credit_notes", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_credit_notes_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_credit_notes_amounts", "subtotal >= 0 AND tax_total >= 0 AND total = subtotal + tax_total");
+                table.HasCheckConstraint("ck_credit_notes_status", "status IN ('issued')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CompanyId).HasColumnName("company_id");
+            entity.Property(x => x.PartyId).HasColumnName("party_id");
+            entity.Property(x => x.InvoiceId).HasColumnName("invoice_id");
+            entity.Property(x => x.InvoiceNumber).HasColumnName("invoice_number").HasMaxLength(48);
+            entity.Property(x => x.Number).HasColumnName("number").HasMaxLength(48);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(24);
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.Reason).HasColumnName("reason").HasMaxLength(300);
+            entity.Property(x => x.TaxSnapshotId).HasColumnName("tax_snapshot_id");
+            entity.Property(x => x.TaxValidationStatus).HasColumnName("tax_validation_status").HasMaxLength(80);
+            entity.Property(x => x.Subtotal).HasColumnName("subtotal").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.Total).HasColumnName("total").HasPrecision(19, 4);
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
+            entity.HasOne<Invoice>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.InvoiceId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<TaxSnapshot>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.TaxSnapshotId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CreditNoteLine>(entity =>
+        {
+            entity.ToTable("credit_note_lines", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_credit_note_lines_quantity", "quantity > 0");
+                table.HasCheckConstraint("ck_credit_note_lines_amounts", "base_amount >= 0 AND tax_total >= 0 AND total_amount = base_amount + tax_total");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CreditNoteId).HasColumnName("credit_note_id");
+            entity.Property(x => x.InvoiceLineId).HasColumnName("invoice_line_id");
+            entity.Property(x => x.LineNumber).HasColumnName("line_number");
+            entity.Property(x => x.ItemId).HasColumnName("item_id");
+            entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(240);
+            entity.Property(x => x.Quantity).HasColumnName("quantity").HasPrecision(19, 6);
+            entity.Property(x => x.UnitPrice).HasColumnName("unit_price").HasPrecision(19, 4);
+            entity.Property(x => x.BaseAmount).HasColumnName("base_amount").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.TotalAmount).HasColumnName("total_amount").HasPrecision(19, 4);
+            entity.HasIndex(x => new { x.TenantId, x.CreditNoteId, x.InvoiceLineId }).IsUnique();
+            entity.HasOne<CreditNote>()
+                .WithMany(x => x.Lines)
+                .HasForeignKey(x => new { x.TenantId, x.CreditNoteId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<InvoiceLine>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.InvoiceLineId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DebitNote>(entity =>
+        {
+            entity.ToTable("debit_notes", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_debit_notes_currency", "currency ~ '^[A-Z]{3}$'");
+                table.HasCheckConstraint("ck_debit_notes_amounts", "subtotal >= 0 AND tax_total >= 0 AND total = subtotal + tax_total");
+                table.HasCheckConstraint("ck_debit_notes_status", "status IN ('issued')");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.CompanyId).HasColumnName("company_id");
+            entity.Property(x => x.PartyId).HasColumnName("party_id");
+            entity.Property(x => x.InvoiceId).HasColumnName("invoice_id");
+            entity.Property(x => x.InvoiceNumber).HasColumnName("invoice_number").HasMaxLength(48);
+            entity.Property(x => x.Number).HasColumnName("number").HasMaxLength(48);
+            entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(24);
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
+            entity.Property(x => x.Reason).HasColumnName("reason").HasMaxLength(300);
+            entity.Property(x => x.TaxPoint).HasColumnName("tax_point");
+            entity.Property(x => x.TaxSnapshotId).HasColumnName("tax_snapshot_id");
+            entity.Property(x => x.TaxValidationStatus).HasColumnName("tax_validation_status").HasMaxLength(80);
+            entity.Property(x => x.Subtotal).HasColumnName("subtotal").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.Total).HasColumnName("total").HasPrecision(19, 4);
+            entity.Property(x => x.CreatedBy).HasColumnName("created_by");
+            entity.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(120);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at");
+            entity.HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
+            entity.HasOne<Invoice>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.InvoiceId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<TaxSnapshot>()
+                .WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.TaxSnapshotId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DebitNoteLine>(entity =>
+        {
+            entity.ToTable("debit_note_lines", "billing", table =>
+            {
+                table.HasCheckConstraint("ck_debit_note_lines_quantity", "quantity > 0");
+                table.HasCheckConstraint("ck_debit_note_lines_amounts", "base_amount >= 0 AND tax_total >= 0 AND total_amount = base_amount + tax_total");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.DebitNoteId).HasColumnName("debit_note_id");
+            entity.Property(x => x.LineNumber).HasColumnName("line_number");
+            entity.Property(x => x.ItemId).HasColumnName("item_id");
+            entity.Property(x => x.Description).HasColumnName("description").HasMaxLength(240);
+            entity.Property(x => x.Quantity).HasColumnName("quantity").HasPrecision(19, 6);
+            entity.Property(x => x.UnitPrice).HasColumnName("unit_price").HasPrecision(19, 4);
+            entity.Property(x => x.DiscountAmount).HasColumnName("discount_amount").HasPrecision(19, 4);
+            entity.Property(x => x.CategoryCode).HasColumnName("category_code").HasMaxLength(64);
+            entity.Property(x => x.BaseAmount).HasColumnName("base_amount").HasPrecision(19, 4);
+            entity.Property(x => x.TaxTotal).HasColumnName("tax_total").HasPrecision(19, 4);
+            entity.Property(x => x.TotalAmount).HasColumnName("total_amount").HasPrecision(19, 4);
+            entity.HasIndex(x => new { x.TenantId, x.DebitNoteId, x.LineNumber }).IsUnique();
+            entity.HasOne<DebitNote>()
+                .WithMany(x => x.Lines)
+                .HasForeignKey(x => new { x.TenantId, x.DebitNoteId })
+                .HasPrincipalKey(x => new { x.TenantId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<BillingEventConsumption>(entity =>
+        {
+            entity.ToTable("billing_event_consumptions", "billing");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id");
+            entity.Property(x => x.TenantId).HasColumnName("tenant_id");
+            entity.Property(x => x.EventId).HasColumnName("event_id");
+            entity.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(120);
+            entity.Property(x => x.DocumentId).HasColumnName("document_id");
+            entity.Property(x => x.DocumentType).HasColumnName("document_type").HasMaxLength(40);
+            entity.Property(x => x.ConsumedAt).HasColumnName("consumed_at");
+            entity.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique();
         });
     }
 }

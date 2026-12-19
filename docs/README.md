@@ -66,6 +66,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [architecture/integration-strategy.md](architecture/integration-strategy.md) | API, eventos, webhooks, terceros | Aprobado como línea base |
 | [architecture/testing-strategy.md](architecture/testing-strategy.md) | Pirámide, aislamiento, concurrencia, CI | Aprobado como línea base |
 | [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | R2-05 en revisión; validación externa pendiente |
+| [architecture/fiscal-billing-engine.md](architecture/fiscal-billing-engine.md) | Facturas locales, notas, snapshot y hooks de CxC | R2-09 en revisión; proveedor/formatos pendientes |
 | [architecture/sales-engine.md](architecture/sales-engine.md) | Ventas, reservas, crédito y snapshot fiscal de pedido | R2-08 en revisión; entregas/CxC/comisiones pendientes |
 | [architecture/purchasing-engine.md](architecture/purchasing-engine.md) | Proveedores, órdenes, recepciones, devoluciones y hooks de CxP/costo | R2-06 en revisión; factura/tres vías pendientes |
 | [architecture/payables-engine.md](architecture/payables-engine.md) | CxP, partidas abiertas, pagos, créditos y antigüedad | R2-07 en revisión; caja/bancos pendientes |
