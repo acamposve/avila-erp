@@ -66,11 +66,16 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     billing.credit_note_lines,
     billing.debit_notes,
     billing.debit_note_lines,
+    billing.receivables,
     platform.tenant_settings
 TO avila_app;
 
 -- Stock balances may change; the movement ledger is append-only.
 GRANT SELECT, INSERT, UPDATE ON sales.order_reservations TO avila_app;
+GRANT SELECT, INSERT ON billing.receivable_collections TO avila_app;
+GRANT SELECT, INSERT ON billing.receivable_allocations TO avila_app;
+GRANT SELECT, INSERT ON billing.receivable_credit_applications TO avila_app;
+GRANT SELECT, INSERT ON billing.receivable_event_consumptions TO avila_app;
 GRANT SELECT, INSERT ON billing.billing_event_consumptions TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_balances TO avila_app;
 GRANT SELECT, INSERT ON inventory.stock_movements TO avila_app;

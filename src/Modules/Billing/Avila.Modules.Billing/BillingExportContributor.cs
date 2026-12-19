@@ -9,7 +9,7 @@ public sealed class BillingExportContributor : ITenantExportContributor
 {
     public string ModuleKey => "billing";
     public int Order => 30;
-    public int SchemaVersion => 2;
+    public int SchemaVersion => 3;
 
     public async Task<TenantExportSection> ExportAsync(
         IUnitOfWork unitOfWork,
@@ -299,6 +299,97 @@ public sealed class BillingExportContributor : ITenantExportContributor
                 x.EventType,
                 x.DocumentId,
                 x.DocumentType,
+                x.ConsumedAt
+            }))));
+
+        var receivables = await db.Receivables
+            .OrderBy(x => x.DocumentDate)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(receivables.Select(x => new TenantExportRecord(
+            "receivable", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CompanyId,
+                x.PartyId,
+                x.InvoiceId,
+                x.InvoiceNumber,
+                x.OrderId,
+                x.SourceType,
+                x.SourceId,
+                x.SourceNumber,
+                x.EventId,
+                x.Currency,
+                x.DocumentDate,
+                x.DueDate,
+                x.Description,
+                x.OriginalAmount,
+                x.OpenAmount,
+                x.Status,
+                x.Version
+            }))));
+
+        var collections = await db.ReceivableCollections
+            .OrderBy(x => x.CollectionDate)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(collections.Select(x => new TenantExportRecord(
+            "receivable_collection", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CompanyId,
+                x.PartyId,
+                x.Currency,
+                x.CollectionDate,
+                x.Amount,
+                x.Reference,
+                x.SourceType,
+                x.SourceId,
+                x.CreatedBy,
+                x.CorrelationId,
+                x.Status,
+                x.Version
+            }))));
+
+        var allocations = await db.ReceivableAllocations
+            .OrderBy(x => x.CollectionId)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(allocations.Select(x => new TenantExportRecord(
+            "receivable_allocation", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CollectionId,
+                x.ReceivableId,
+                x.Amount
+            }))));
+
+        var creditApplications = await db.ReceivableCreditApplications
+            .OrderBy(x => x.CreditReceivableId)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(creditApplications.Select(x => new TenantExportRecord(
+            "receivable_credit_application", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.CreditReceivableId,
+                x.TargetReceivableId,
+                x.Amount,
+                x.SourceType,
+                x.SourceId
+            }))));
+
+        var receivableConsumptions = await db.ReceivableEventConsumptions
+            .OrderBy(x => x.ConsumedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+        records.AddRange(receivableConsumptions.Select(x => new TenantExportRecord(
+            "receivable_event_consumption", x.Id.ToString("D"),
+            JsonSerializer.SerializeToElement(new
+            {
+                x.EventId,
+                x.EventType,
+                x.ReceivableId,
                 x.ConsumedAt
             }))));
 

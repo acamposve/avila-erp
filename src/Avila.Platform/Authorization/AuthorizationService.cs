@@ -23,6 +23,8 @@ public static class Permissions
     public const string BillingTaxManage = "billing.tax.manage";
     public const string BillingInvoiceManage = "billing.invoice.manage";
     public const string BillingInvoiceRead = "billing.invoice.read";
+    public const string BillingReceivablesManage = "billing.receivables.manage";
+    public const string BillingReceivablesRead = "billing.receivables.read";
     public const string PurchasingRead = "purchasing.read";
     public const string PurchasingManage = "purchasing.manage";
     public const string InventoryStockRead = "inventory.stock.read";
@@ -66,6 +68,8 @@ public static class RolePermissions
         Permissions.BillingTaxManage,
         Permissions.BillingInvoiceManage,
         Permissions.BillingInvoiceRead,
+        Permissions.BillingReceivablesManage,
+        Permissions.BillingReceivablesRead,
         Permissions.PurchasingRead,
         Permissions.PurchasingManage,
         Permissions.InventoryStockRead,
