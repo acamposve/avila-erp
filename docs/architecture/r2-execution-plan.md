@@ -4,7 +4,7 @@
 **G1:** OPEN
 **R2:** implementation authorized by the approved plan
 **ADRs:** ADR-001…013 frozen for R2; changes require a new ADR
-**Current R2 state (2026-12-19):** R2-00…R2-09 merged; R2-10 in review; R2-11…R2-13 pending.
+**Current R2 state (2026-12-19):** R2-00…R2-10 merged; R2-11 in review; R2-12…R2-13 pending.
 
 ## 1. Modules and boundaries
 
@@ -104,7 +104,7 @@ completarlo no convierte la tarea en `verified` sin la evidencia completa de
 | R2-08 | T-017 (parcial) | Ventas y reservas. Incluye límite de crédito por instrucción directa del responsable; comisiones, listas de precios, entregas y devoluciones siguen fuera. |
 | R2-09 | T-019 | Facturación local, notas y snapshot. Depende de las decisiones y validaciones de T-018; proveedor, formatos y autorización siguen pendientes. |
 | R2-10 | T-020 (parcial) | CxC. Caja y arqueo no están incluidos; expone saldo neto y pedidos facturados para la futura integración con el límite de crédito de Sales. |
-| R2-11 | Sin equivalente en T-014…T-022 | Núcleo contable del plan R2; su alcance pertenece a T-023/T-024 (R3) y se trata como puente entre releases. |
+| R2-11 | Sin equivalente en T-014…T-022 | Núcleo contable base: cuentas, períodos, asientos manuales, reversión y balanza. Reglas de posting, consumo de outbox y FX quedan en R2-12; T-023/T-024 siguen siendo R3. |
 | R2-12 | Sin equivalente en T-014…T-022 | Integración contable/FX; también se relaciona con T-023/T-024 (R3). |
 | R2-13 | T-022 | Piloto y compuerta G2. T-021 no tiene hito R2 dedicado: importación y reportes operativos siguen fuera de la secuencia aprobada. |
 

@@ -29,6 +29,9 @@ public static class Permissions
     public const string PurchasingManage = "purchasing.manage";
     public const string InventoryStockRead = "inventory.stock.read";
     public const string InventoryStockAdjust = "inventory.stock.adjust";
+    public const string AccountingRead = "accounting.read";
+    public const string AccountingManage = "accounting.manage";
+    public const string AccountingPeriodReopen = "accounting.period.reopen";
     public const string PlatformSupportAccess = "platform.support.access";
 }
 
@@ -73,7 +76,10 @@ public static class RolePermissions
         Permissions.PurchasingRead,
         Permissions.PurchasingManage,
         Permissions.InventoryStockRead,
-        Permissions.InventoryStockAdjust
+        Permissions.InventoryStockAdjust,
+        Permissions.AccountingRead,
+        Permissions.AccountingManage,
+        Permissions.AccountingPeriodReopen
     ];
 }
 

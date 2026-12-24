@@ -1,3 +1,4 @@
+using Avila.Api.Accounting;
 using Avila.Api.Administration;
 using Avila.Api.Audit;
 using Avila.Api.Billing;
@@ -15,6 +16,8 @@ using Avila.Modules.Billing;
 using Avila.Modules.Billing.Contracts;
 using Avila.Modules.Inventory;
 using Avila.Modules.Inventory.Contracts;
+using Avila.Modules.Ledger;
+using Avila.Modules.Ledger.Contracts;
 using Avila.Modules.Purchasing;
 using Avila.Modules.Purchasing.Contracts;
 using Avila.Modules.Sales;
@@ -38,6 +41,7 @@ builder.Services.AddScoped<ISalesOperationsModule, SalesOperationsModule>();
 builder.Services.AddScoped<IBillingModule, BillingModule>();
 builder.Services.AddScoped<IFiscalBillingModule, FiscalBillingModule>();
 builder.Services.AddScoped<IReceivablesModule, ReceivablesModule>();
+builder.Services.AddScoped<ILedgerModule, LedgerModule>();
 builder.Services.AddScoped<IPurchasingModule, PurchasingModule>();
 builder.Services.AddScoped<IPayablesModule, PayablesModule>();
 builder.Services.AddScoped<SalesFlowService>();
@@ -46,6 +50,7 @@ builder.Services.AddScoped<ITenantExportContributor, InventoryExportContributor>
 builder.Services.AddScoped<ITenantExportContributor, BillingExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, SalesExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, PurchasingExportContributor>();
+builder.Services.AddScoped<ITenantExportContributor, LedgerExportContributor>();
 builder.Services.AddScoped<ITenantExportContributor, AuditExportContributor>();
 builder.Services.AddSingleton<ITenantExportContributor>(provider =>
 {
@@ -136,6 +141,7 @@ app.MapInventoryOperationsEndpoints();
 app.MapBillingTaxEndpoints();
 app.MapFiscalBillingEndpoints();
 app.MapReceivablesEndpoints();
+app.MapLedgerEndpoints();
 app.MapPurchasingEndpoints();
 app.MapSalesEndpoints();
 app.MapPayablesEndpoints();

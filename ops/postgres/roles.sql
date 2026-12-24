@@ -35,10 +35,10 @@ BEGIN
 END
 $connect$;
 
-REVOKE ALL ON SCHEMA admin, inventory, sales, billing, purchasing, platform, identity FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA admin, inventory, sales, billing, purchasing, platform, identity FROM PUBLIC;
+REVOKE ALL ON SCHEMA admin, inventory, sales, billing, purchasing, accounting, platform, identity FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA admin, inventory, sales, billing, purchasing, accounting, platform, identity FROM PUBLIC;
 
-GRANT USAGE ON SCHEMA admin, inventory, sales, billing, purchasing, platform TO avila_app;
+GRANT USAGE ON SCHEMA admin, inventory, sales, billing, purchasing, accounting, platform TO avila_app;
 GRANT USAGE ON SCHEMA identity TO avila_identity;
 GRANT USAGE ON SCHEMA platform TO avila_platform;
 
@@ -76,6 +76,11 @@ GRANT SELECT, INSERT ON billing.receivable_collections TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_allocations TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_credit_applications TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_event_consumptions TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON accounting.company_settings TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON accounting.accounts TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON accounting.periods TO avila_app;
+GRANT SELECT, INSERT ON accounting.journal_entries TO avila_app;
+GRANT SELECT, INSERT ON accounting.journal_lines TO avila_app;
 GRANT SELECT, INSERT ON billing.billing_event_consumptions TO avila_app;
 GRANT SELECT, INSERT, UPDATE ON inventory.stock_balances TO avila_app;
 GRANT SELECT, INSERT ON inventory.stock_movements TO avila_app;

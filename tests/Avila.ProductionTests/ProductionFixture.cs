@@ -2,6 +2,7 @@ using Avila.Modules.Administration;
 using Avila.Modules.Billing;
 using Avila.Modules.Inventory;
 using Avila.Modules.Purchasing;
+using Avila.Modules.Ledger;
 using Avila.Modules.Sales;
 using Avila.Platform.Identity;
 using Avila.Platform.Persistence;
@@ -50,7 +51,7 @@ public sealed class ProductionFixture : IAsyncLifetime
         {
             await connection.OpenAsync();
             await using var schemas = new NpgsqlCommand(
-                "CREATE SCHEMA IF NOT EXISTS admin; CREATE SCHEMA IF NOT EXISTS inventory; CREATE SCHEMA IF NOT EXISTS sales; CREATE SCHEMA IF NOT EXISTS billing; CREATE SCHEMA IF NOT EXISTS purchasing; CREATE SCHEMA IF NOT EXISTS platform; CREATE SCHEMA IF NOT EXISTS identity;",
+                "CREATE SCHEMA IF NOT EXISTS admin; CREATE SCHEMA IF NOT EXISTS inventory; CREATE SCHEMA IF NOT EXISTS sales; CREATE SCHEMA IF NOT EXISTS billing; CREATE SCHEMA IF NOT EXISTS purchasing; CREATE SCHEMA IF NOT EXISTS accounting; CREATE SCHEMA IF NOT EXISTS platform; CREATE SCHEMA IF NOT EXISTS identity;",
                 connection);
             await schemas.ExecuteNonQueryAsync();
         }
@@ -78,6 +79,11 @@ public sealed class ProductionFixture : IAsyncLifetime
         await using (var purchasing = new PurchasingDbContext(Options<PurchasingDbContext>(AdminConnectionString, "purchasing")))
         {
             await purchasing.Database.MigrateAsync();
+        }
+
+        await using (var ledger = new LedgerDbContext(Options<LedgerDbContext>(AdminConnectionString, "accounting")))
+        {
+            await ledger.Database.MigrateAsync();
         }
 
         await using (var platform = new PlatformDbContext(Options<PlatformDbContext>(AdminConnectionString, "platform")))
