@@ -4,7 +4,7 @@
 - **Responsable:** agente IA (lead) a solicitud del propietario del proyecto
 - **Rama:** `fix/t-017-review`
 - **Commits:** `88fc6ce` (correcciones de código y pruebas), `0ee9c7f` (documentación y DEC-026)
-- **PR:** pendiente de apertura al registrar este log
+- **PR:** [#49](https://github.com/acamposve/avila-erp/pull/49)
 - **Entorno:** .NET SDK 10.0.115; PostgreSQL 18 vía Testcontainers; configuración Release
 - **Estado:** correcciones de revisión implementadas; T-017 sigue parcial; sin verificación humana
 
