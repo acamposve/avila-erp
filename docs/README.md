@@ -66,7 +66,8 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [architecture/integration-strategy.md](architecture/integration-strategy.md) | API, eventos, webhooks, terceros | Aprobado como línea base |
 | [architecture/testing-strategy.md](architecture/testing-strategy.md) | Pirámide, aislamiento, concurrencia, CI | Aprobado como línea base |
 | [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | R2-05 en revisión; validación externa pendiente |
-| [architecture/ledger-core.md](architecture/ledger-core.md) | Plan de cuentas, períodos, asientos, reversión y balanza | R2-11 en revisión; posting/outbox/FX en R2-12 |
+| [architecture/ledger-core.md](architecture/ledger-core.md) | Plan de cuentas, períodos, asientos, reversión y balanza | R2-11 merged; posting/outbox/FX en preparación (R2-12) |
+| [architecture/r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Diagnóstico y propuesta de alcance, decisiones y criterios de R2-12 | Propuesta de preparación; decisiones pendientes |
 | [architecture/receivables-engine.md](architecture/receivables-engine.md) | CxC, cobros, créditos, antigüedad y exposición | R2-10 en revisión; caja/bancos y wiring de crédito pendientes |
 | [architecture/fiscal-billing-engine.md](architecture/fiscal-billing-engine.md) | Facturas locales, notas, snapshot y hooks de CxC | R2-09 en revisión; proveedor/formatos pendientes |
 | [architecture/sales-engine.md](architecture/sales-engine.md) | Ventas, reservas, crédito y snapshot fiscal de pedido | R2-08 en revisión; entregas/CxC/comisiones pendientes |

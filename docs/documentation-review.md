@@ -1,7 +1,7 @@
 # Revisión de consistencia documental — ÁVILA ERP
 
-**Versión:** 1.0 · **Fecha:** 2026-11-08 · **Alcance:** línea base documental completa (47 documentos)
-**Estado:** revisión cerrada con hallazgos resueltos y decisiones abiertas registradas
+**Versión:** 1.1 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
+**Estado:** revisión viva; la línea base 2026-11-08 está cerrada y los hallazgos F-24…F-30 quedan pendientes de decisión
 
 ## 1. Propósito
 
@@ -72,8 +72,17 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | F-21 | `POS-R-12` prohibía persistir datos locales, incluida la cola offline pendiente | [point-of-sale.md](domain/point-of-sale.md) | Regla aclarada: solo se conserva la cola cifrada hasta reconciliar | Resuelto |
 | F-22 | `FAC-R-04` no consideraba la suma de notas de crédito parciales | [billing.md](domain/billing.md) | Invariante ajustada al acumulado | Resuelto |
 | F-23 | La tabla resumen del roadmap declara R5 depende de `R1, R2`, pero releases, diagrama, `NOM-008` y `AC-NOM-04` exigen R3 | [roadmap.md](product/roadmap.md) | Propuesta T-004: cambiar la tabla a `R1, R2, R3`; no se modificó el alcance | **Pendiente de aprobación** |
+| F-24 | ADR-009 exige posting contable síncrono en la misma transacción y reserva el outbox para efectos post-commit; el plan R2 §1/§3/§4.1 declara outbox only y lista a Ledger como consumidor de eventos de documentos. No hay cláusula de sustitución | [ADR-009](decisions/ADR-009-accounting-and-cutover.md), [r2-execution-plan.md](architecture/r2-execution-plan.md) | Propuesta [ADR-014](decisions/ADR-014-accounting-posting-and-outbox.md) y corrección del plan en PR separado; no implementar posting por outbox | **Pendiente de aprobación** |
+| F-25 | R2-12 no tiene criterios de aceptación propios; el hito mezcla requisitos R2 (`FAC-006`/`COM-006`) con R3 (`CON-006`/`AC-CON-04`/`TES-010`/`AC-TES-05`) | [r2-execution-plan.md](architecture/r2-execution-plan.md), [functional-requirements.md](requirements/functional-requirements.md), [acceptance-criteria.md](requirements/acceptance-criteria.md) | Propuesta de split R2-12A/B y criterios `R2-12-AC-01…17` en [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | **Pendiente de aprobación (DEC-023)** |
+| F-26 | El plan R2 no incorpora hitos para T-020 (caja/arqueo/cierre) y T-021 (importación/reportes), pese a que releases y roadmap exigen cierre de caja con arqueo y migración del piloto con reporte de errores | [r2-execution-plan.md](architecture/r2-execution-plan.md), [releases.md](../backlog/releases.md), [roadmap.md](product/roadmap.md) | Propuesta R2-14/R2-15 antes de R2-13 y dependencia de T-020/T-021 verificados | **Pendiente de aprobación (DEC-023)** |
+| F-27 | Arquitectura y dominio asignan caja, cobros, pagos y CxC/CxP a Tesorería (`TES`); el plan R2 ubica CxC en Billing y CxP en Purchasing, y el código no tiene módulo TES. T-020 no tiene dueño/frontera | [modular-monolith.md](architecture/modular-monolith.md), [treasury.md](domain/treasury.md), [r2-execution-plan.md](architecture/r2-execution-plan.md) | Propuesta DEC-025 y ADR de frontera antes de implementar caja; no crear módulos unilateralmente | **Pendiente de decisión (DEC-025)** |
+| F-28 | Dominio, ADR-010 y PRD asignan la moneda funcional a la empresa (`Company`); la implementación solo la tiene `accounting.company_settings` (Ledger) y `Administration.Company` no la expone | [administration.md](domain/administration.md), [ADR-010](decisions/ADR-010-monetary-precision.md), [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Propuesta DEC-024: autoridad única y contrato de lectura; no duplicar | **Pendiente de decisión (DEC-024)** |
+| F-29 | `FAC-006` exige moneda, tasa, fuente y vigencia, pero su AC asignado (`AC-FAC-02`) solo verifica cálculo de impuestos y redondeo; el AC no ejercita la tasa | [functional-requirements.md](requirements/functional-requirements.md), [acceptance-criteria.md](requirements/acceptance-criteria.md) | Propuesta de AC específico o criterio `R2-12-AC-01/02`; no reasignar ni renumerar AC existentes | **Pendiente de aprobación** |
+| F-30 | El catálogo de eventos del plan R2-12 incluye `treasury.payment.posted`, `fx.realized` y `purchasing.invoice.posted`, que no existen; el flujo de entrega/COGS tampoco existe, aunque `inventory.issue.posted` sí existe para otras operaciones | [r2-execution-plan.md](architecture/r2-execution-plan.md), [fiscal-billing-engine.md](architecture/fiscal-billing-engine.md), [payables-engine.md](architecture/payables-engine.md) | Inventario de eventos reales y contratos versionados en R2-12; no simular consumidores ni contabilizar COGS desde la factura | **Pendiente de decisión/refinamiento** |
 
 ## 5. Estado de consistencia
+
+> **Actualización 2026-12-25:** las filas siguientes describen la línea base 2026-11-08. Los hallazgos F-24…F-30 quedan registrados y pendientes; no se declaran resueltos.
 
 | Verificación | Resultado |
 |---|---|
@@ -81,11 +90,14 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | Un solo modelo de tenancy en todos los documentos | Sí: organización → empresa → sucursal; `tenant_id` + RLS |
 | Un solo modelo de dinero y redondeo | Sí: ADR-004 referenciado por ventas, facturación, tesorería, contabilidad e inventario |
 | Un solo modelo de numeración | Sí: ADR-006 referenciado por facturación, administración y contabilidad |
-| Dependencias entre módulos sin ciclos | Sí; Contabilidad consume eventos y no es dependida |
-| Alcance por release coherente | Sí, tras F-03/F-04/F-05/F-13 |
-| Cada requisito con AC | Sí (153/153) |
+| Dependencias entre módulos sin ciclos | Sí en la línea base; pendiente la frontera de Tesorería (F-27) |
+| Alcance por release coherente | Sí en la línea base (tras F-03/F-04/F-05/F-13); pendiente F-24…F-30 para R2-12, T-020 y T-021 |
+| Cada requisito con AC | Sí (153/153); `AC-FAC-02` no ejercita todos los campos de `FAC-006` (F-29) |
 | Cada AC referenciado | Sí (67/67) |
-| Cada decisión bloqueante registrada | Sí (20 `DEC`) |
+| Cada decisión bloqueante registrada | Sí en la línea base (20 `DEC`); ADR-014 y DEC-022…DEC-025 son propuestas registradas, pendientes de aprobación |
+| Posting contable y outbox | **No**: F-24 pendiente de ADR-014 |
+| Cobertura del cierre R2 | **No**: F-26 pendiente de DEC-023 (T-020/T-021) |
+| Autoridad de la moneda funcional | **No**: F-28 pendiente de DEC-024 |
 | Ninguna tasa/fórmula afirmada sin fuente | Sí; materias reguladas marcadas `PENDIENTE DE VALIDACIÓN LEGAL / CONTABLE` |
 | Sin código, migraciones ni despliegues | Sí; el repositorio es exclusivamente documental |
 
@@ -113,6 +125,11 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | `DEC-016` Licencia y propiedad | Público | Alta | Dirección + Legal |
 | `DEC-004` Almacenamiento documental | R2 | Media | Arquitectura |
 | `DEC-005` Ratificación de moneda/redondeo | R1/R2 | Media | Producto + Contabilidad |
+| `ADR-014` (propuesto) Frontera del posting contable y el outbox | R2-12B / R3 | Alta | @acamposve (Arquitectura) |
+| `DEC-022` (propuesta) Política contable de FX (`D-14`) | R2-12B / R3 | Alta | Contabilidad + Producto + especialista |
+| `DEC-023` (propuesta) Alcance de R2-12 y planificación del cierre R2 | R2 | Alta | @acamposve + Producto |
+| `DEC-024` (propuesta) Autoridad de la moneda funcional | R2-12A / R3 | Alta | Arquitectura + Contabilidad |
+| `DEC-025` (propuesta) Frontera y dueño de caja/tesorería (T-020) | R2-14 | Alta | Arquitectura + Producto |
 
 Además, los **ADR-001…ADR-006** deben ratificarse formalmente en el consejo técnico; este documento los considera aceptados como línea base, no como aprobación corporativa.
 
@@ -192,3 +209,4 @@ Las verificaciones se ejecutaron con scripts locales de resolución de rutas y e
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0 | 2026-11-08 | Línea base documental y revisión inicial de consistencia |
+| 1.1 | 2026-12-25 | Hallazgos F-24…F-30 y decisiones propuestas para R2-12, T-020 y T-021 |

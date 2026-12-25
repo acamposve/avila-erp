@@ -1,7 +1,7 @@
 # Núcleo contable — implementación R2-11
 
 **Alcance:** R2-11 (plan de cuentas, períodos, asientos manuales, reversión y balanza)
-**Estado:** en revisión
+**Estado:** R2-11 merged (PR #44); reglas de posting, outbox y FX fuera de alcance y analizadas en [R2-12](r2-12-ledger-integration-plan.md)
 
 ## 1. Límites
 
