@@ -42,6 +42,8 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 
 ## 2. Inventario documental
 
+**Estados de implementación:** `Merged` = PR del hito integrado en `main` (no implica verificación funcional); `Implementado, pendiente de verificación humana` = implementación y pruebas existen, falta verificación formal; `Parcial` = cubre solo parte del alcance; `Pendiente de implementación` = sin implementación; `Propuesta` = documento sin implementación. Un mismo hito puede aparecer como `Merged` y `Parcial` si solo cubre parte de su tarea.
+
 | Documento | Propósito | Estado |
 |---|---|---|
 | [../README.md](../README.md) | Portada, principios, mapa documental | Aprobado como línea base |
@@ -65,14 +67,14 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [architecture/database-design.md](architecture/database-design.md) | Esquemas, convenciones, constraints, migraciones | Aprobado como línea base |
 | [architecture/integration-strategy.md](architecture/integration-strategy.md) | API, eventos, webhooks, terceros | Aprobado como línea base |
 | [architecture/testing-strategy.md](architecture/testing-strategy.md) | Pirámide, aislamiento, concurrencia, CI | Aprobado como línea base |
-| [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | R2-05 en revisión; validación externa pendiente |
-| [architecture/ledger-core.md](architecture/ledger-core.md) | Plan de cuentas, períodos, asientos, reversión y balanza | R2-11 merged; posting/outbox/FX en preparación (R2-12) |
-| [architecture/r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Diagnóstico y propuesta de alcance, decisiones y criterios de R2-12 | Propuesta de preparación; decisiones pendientes |
-| [architecture/receivables-engine.md](architecture/receivables-engine.md) | CxC, cobros, créditos, antigüedad y exposición | R2-10 en revisión; caja/bancos y wiring de crédito pendientes |
-| [architecture/fiscal-billing-engine.md](architecture/fiscal-billing-engine.md) | Facturas locales, notas, snapshot y hooks de CxC | R2-09 en revisión; proveedor/formatos pendientes |
-| [architecture/sales-engine.md](architecture/sales-engine.md) | Ventas, reservas, crédito y snapshot fiscal de pedido | R2-08 en revisión; entregas/CxC/comisiones pendientes |
-| [architecture/purchasing-engine.md](architecture/purchasing-engine.md) | Proveedores, órdenes, recepciones, devoluciones y hooks de CxP/costo | R2-06 en revisión; factura/tres vías pendientes |
-| [architecture/payables-engine.md](architecture/payables-engine.md) | CxP, partidas abiertas, pagos, créditos y antigüedad | R2-07 en revisión; caja/bancos pendientes |
+| [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | Merged (R2-05); implementado, pendiente de verificación humana; validación externa pendiente |
+| [architecture/ledger-core.md](architecture/ledger-core.md) | Plan de cuentas, períodos, asientos, reversión y balanza | Merged (R2-11); implementado, pendiente de verificación humana; posting/outbox/FX pendientes (R2-12 propuesto) |
+| [architecture/r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Diagnóstico y propuesta de alcance, decisiones y criterios de R2-12 | Merged (documento); implementación pendiente de decisiones |
+| [architecture/receivables-engine.md](architecture/receivables-engine.md) | CxC, cobros, créditos, antigüedad y exposición | Merged (R2-10); implementado, pendiente de verificación humana; caja/bancos y wiring de crédito pendientes |
+| [architecture/fiscal-billing-engine.md](architecture/fiscal-billing-engine.md) | Facturas locales, notas, snapshot y hooks de CxC | Merged (R2-09); implementado, pendiente de verificación humana; proveedor/formatos pendientes |
+| [architecture/sales-engine.md](architecture/sales-engine.md) | Ventas, reservas, crédito y snapshot fiscal de pedido | Merged (R2-08); parcial; entregas, listas de precios, comisiones y devoluciones pendientes; CxC cubierta por R2-10 |
+| [architecture/purchasing-engine.md](architecture/purchasing-engine.md) | Proveedores, órdenes, recepciones, devoluciones y hooks de CxP/costo | Merged (R2-06); parcial; factura de compra y tres vías pendientes |
+| [architecture/payables-engine.md](architecture/payables-engine.md) | CxP, partidas abiertas, pagos, créditos y antigüedad | Merged (R2-07); implementado, pendiente de verificación humana; caja/bancos pendientes |
 | [domain/domain-model.md](domain/domain-model.md) | Contextos, agregados, eventos, ownership | Aprobado como línea base |
 | [domain/administration.md](domain/administration.md) | Organización, empresas, usuarios, permisos | Aprobado como línea base |
 | [domain/sales.md](domain/sales.md) | Cotización a cobro | Aprobado como línea base |

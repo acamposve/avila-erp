@@ -31,6 +31,26 @@ Ambas reglas no pueden cumplirse a la vez cuando `accounting_enabled = true`. La
 7. **Activación.** El flag `accounting_enabled` es una capacidad técnica, no un cutover. La activación productiva de contabilidad requiere el proceso aprobado de T-025 y la validación contable externa. Este ADR no implementa ni autoriza el cutover.
 8. **FX.** La política de diferencias cambiarias y las cuentas de ganancia/pérdida no se deciden aquí: permanecen en DEC-022/`D-14`, pendientes de validación contable. Este ADR solo fija la ruta de posting, no sus valores.
 
+### 2.1 Diseño propuesto del despacho en proceso
+
+| Elemento | Diseño propuesto |
+|---|---|
+| Contrato de evento | El módulo dueño define el evento de dominio en su `.Contracts` con hechos inmutables, `source_id`, `source_version`, compañía, fecha de negocio y correlación. No incluye cuentas ni reglas de posting. |
+| Publicación | El módulo de origen publica el evento a través de una abstracción de Platform (`IDomainEventPublisher` o equivalente) usando el mismo `IUnitOfWork`. No referencia `Avila.Modules.Ledger`. |
+| Dispatcher | Implementación interna mínima en Platform/Application, sin broker ni framework de mediación externo. Recibe la UoW y el evento, y resuelve los handlers registrados para el tipo de evento. |
+| Handlers | Interfaz genérica de handler (`IDomainEventHandler<TEvent>` o equivalente). Ledger implementa los handlers de posting; su registro se hace en el punto de composición, no dentro de Billing/Purchasing. |
+| Atomicidad | El handler comparte la conexión, transacción y UoW del origen; no abre una transacción propia ni llama a servicios externos. Una excepción no capturada revierte la transacción completa; el dispatcher no hace commit. |
+| Orden de persistencia | El origen persiste el documento y publica el evento; el handler crea el asiento; el origen escribe los eventos de integración en outbox; un único commit cierra el caso de uso. |
+| Outbox | El evento de dominio no se encola en outbox ni se consume para crear el asiento. Los eventos de integración post-commit no son la fuente del posting. |
+| Idempotencia | El handler escribe el asiento con `posting_key` único; un reintento devuelve el asiento existente y un contenido distinto con la misma clave revierte la operación. |
+| Registro y fallo cerrado | El punto de composición debe registrar un handler para cada evento crítico; si falta, el evento crítico falla. No hay fallback silencioso ni posting diferido. |
+| Orden y multiplicidad | En R2-12B, un handler crítico por evento. Si en el futuro se agregan más, el orden debe ser determinista y todos comparten la transacción; se prohíbe el despacho recursivo de eventos críticos desde un handler. |
+| Prohibiciones | Llamadas HTTP entre módulos, brokers, consultas a tablas de otro módulo, transacciones anidadas y dependencias directas de módulos de negocio a Ledger. |
+
+La representación persistida del estado contable del documento (`posted`, `not_applicable`, etc.) queda fuera de este diseño y se define en T-024/R3. No puede resolverse creando una referencia de Billing/Purchasing a Ledger; si se requiere una capacidad de consulta, debe pasar por un contrato neutral o por el punto de composición y documentarse en el ADR correspondiente.
+
+La orquestación equivalente en `Avila.Application` es una alternativa válida, pero no se combina con el dispatcher: el ADR debe decidir una ruta. Si se elige orquestación, el caso de uso debe ejecutarse siempre a través de ella y nunca desde un endpoint que llame directamente al módulo de origen.
+
 ## 3. Consecuencias
 
 ### Positivas
@@ -76,6 +96,7 @@ Con PostgreSQL real y sin pruebas que dependan de tiempo real:
 - Si se aprueba, un PR separado corrige el plan R2 y registra la decisión en [docs/decisions/README.md](README.md).
 - La validación contable de la política de FX y de las reglas de reconocimiento sigue en T-023/DEC-022; no forma parte de esta aprobación.
 - R2-12B no se implementa antes de la aprobación de este ADR y de la decisión de alcance (DEC-023).
+- El dispatcher en proceso descrito en §2.1 forma parte de esta aprobación; no se implementa como infraestructura hasta que el ADR esté aprobado. Introducir un framework de mediación externo requeriría un ADR adicional.
 - Cualquier sustitución de ADR-009 requeriría otro ADR aprobado que lo reemplace expresamente; este documento no lo hace.
 
 ## 7. Referencias

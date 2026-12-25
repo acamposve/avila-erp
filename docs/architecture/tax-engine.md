@@ -1,6 +1,6 @@
 # Motor de impuestos — modelo y límites
 
-**Alcance:** R2-05 · **Estado:** implementado en revisión · **Validación externa:** pendiente
+**Alcance:** R2-05 · **Estado:** Merged (R2-05); implementado, pendiente de verificación humana · **Validación externa:** pendiente
 
 El motor es **configuración y aritmética determinista**, no una fuente de derecho tributario. No contiene alícuotas, tasas, exenciones ni fórmulas legales por defecto. Cualquier valor concreto debe publicarse como dato con fuente, vigencia y validación posterior. Mientras no exista validación especializada, el motor marca el resultado como `PENDIENTE DE VALIDACIÓN LEGAL / CONTABLE`.
 
@@ -83,4 +83,4 @@ El snapshot es único por tenant, tipo de documento e identificador, y append-on
 
 ## 7. Relación con el resto del sistema
 
-La base genérica de versiones fiscales de Platform sigue siendo el registro de inmutabilidad de reglas; este motor añade el modelo estructurado de impuestos, su cálculo y un snapshot de importes para que Billing/Compras lo consuman. La emisión fiscal, numeración y notas de crédito pertenecen a R2-09/T-019 y siguen bloqueadas por las decisiones y validaciones pendientes.
+La base genérica de versiones fiscales de Platform sigue siendo el registro de inmutabilidad de reglas; este motor añade el modelo estructurado de impuestos, su cálculo y un snapshot de importes para que Billing/Compras lo consuman. La emisión fiscal local, la numeración y las notas de crédito se implementaron en R2-09/T-019; la emisión fiscal real sigue condicionada por DEC-002/DEC-007 y la validación externa.

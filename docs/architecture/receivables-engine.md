@@ -1,7 +1,7 @@
 # CxC / Receivables — implementación R2-10
 
 **Alcance:** R2-10 (partidas por cobrar, cobros, créditos, antigüedad y exposición)
-**Estado:** en revisión
+**Estado:** Merged (R2-10); implementado, pendiente de verificación humana; caja/bancos y wiring de crédito pendientes
 
 ## 1. Límites
 
@@ -55,7 +55,7 @@ La integración directa con el límite de crédito de Sales queda **diferida** e
 exposure = Σ pedidos confirmados no facturados + saldo abierto neto de CxC
 ```
 
-Para aplicarla, Sales debe consumir `GetInvoicedOrderIdsAsync` y `GetOpenBalanceAsync` en la misma validación. No se conectó aún porque el consumo de eventos R2-09 puede tener latencia y sumar pedidos facturados más CxC abierta duplicaría exposición en esa ventana. Esta frontera queda explícita para R2-12/contabilidad o una tarea de control de crédito.
+Para aplicarla, Sales debe consumir `GetInvoicedOrderIdsAsync` y `GetOpenBalanceAsync` en la misma validación. No se conectó aún porque el consumo de eventos R2-09 puede tener latencia y sumar pedidos facturados más CxC abierta duplicaría exposición en esa ventana. Esta frontera queda fuera de R2-12A/B y se difiere a una tarea de control de crédito/contabilidad.
 
 ## 5. Seguridad e idempotencia
 
