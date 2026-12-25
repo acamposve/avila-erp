@@ -4,7 +4,7 @@
 - **Responsable:** agente IA (lead) a solicitud del propietario del proyecto
 - **Rama:** `feature/t-017-sales`
 - **Commits:** `2b89901` (implementación), `ef8a8dd` (documentación), `d6ee1b9` (pruebas de auditoría)
-- **PR:** pendiente de apertura al registrar este log
+- **PR:** [#48](https://github.com/acamposve/avila-erp/pull/48)
 - **Entorno:** .NET SDK 10.0.115; PostgreSQL 18 vía Testcontainers; configuración Release
 - **Estado:** `in-progress` (rebanada de precios/descuentos implementada; T-017 parcial; sin verificación humana)
 
