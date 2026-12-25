@@ -5,6 +5,7 @@
 | Revisión | `docs/architecture/t-017-post-review.md` | Hallazgos, propuesta DEC-026 y decisiones pendientes |
 | Servicio de scopes | `src/Avila.Platform/Authorization/AccessScopeAdministrationService.cs` | Asignar/consultar scopes de compañía con permisos, idempotencia y auditoría |
 | Endpoints Administration | `src/Avila.Api/Administration/AdministrationEndpoints.cs` | Rutas `/api/v1/administration/users/{userId}/company-scopes` |
+| Autorización | `src/Avila.Platform/Authorization/AuthorizationService.cs` | Permisos y scopes; se retiró `AssignScopeAsync` para no dejar una ruta no auditada |
 | Aprobaciones | `src/Avila.Platform/Approvals/ApprovalService.cs` | Configuración de reglas sin `RequiredRole`; autorización por permiso |
 | Modelo legado | `src/Avila.Platform/Persistence/PlatformDbContext.cs` | Columna `required_role` conservada y documentada como legada |
 | Ventas | `src/Modules/Sales/Avila.Modules.Sales/SalesOperationsModule.cs`, `SalesContracts`/`SalesR2Contracts` | Política de descuento sin rol; flujo de aprobación conservado |
