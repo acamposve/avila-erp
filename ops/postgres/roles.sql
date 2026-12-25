@@ -72,6 +72,9 @@ TO avila_app;
 
 -- Stock balances may change; the movement ledger is append-only.
 GRANT SELECT, INSERT, UPDATE ON sales.order_reservations TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON sales.price_lists TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON sales.price_list_items TO avila_app;
+GRANT SELECT, INSERT, UPDATE ON sales.customer_price_lists TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_collections TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_allocations TO avila_app;
 GRANT SELECT, INSERT ON billing.receivable_credit_applications TO avila_app;

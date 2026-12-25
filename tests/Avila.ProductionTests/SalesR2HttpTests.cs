@@ -6,6 +6,7 @@ using Avila.Modules.Billing;
 using Avila.Modules.Billing.Contracts;
 using Avila.Modules.Inventory;
 using Avila.Modules.Inventory.Contracts;
+using Avila.Platform.Authorization;
 using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Microsoft.AspNetCore.Hosting;
@@ -123,7 +124,6 @@ public sealed class SalesR2HttpTests
                     itemId,
                     description = "HTTP line",
                     quantity = 1m,
-                    unitPrice = 100m,
                     discountAmount = 0m,
                     categoryCode = "STANDARD",
                     taxes = new[] { new { taxType = "VAT", taxCode = "VAT" } }
@@ -209,6 +209,287 @@ public sealed class SalesR2HttpTests
         memberCancel.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
         using var memberCancelResponse = await client.SendAsync(memberCancel);
         Assert.Equal(HttpStatusCode.Forbidden, memberCancelResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Sales_pricing_and_discount_approval_endpoints_work_for_scoped_member()
+    {
+        var tenant = Guid.NewGuid();
+        var ownerEmail = $"pricing-owner-{Guid.NewGuid():N}@example.test";
+        var memberEmail = $"pricing-member-{Guid.NewGuid():N}@example.test";
+        const string password = "CorrectHorseBattery1!";
+        var identity = new IdentityService(_fixture.IdentityConnectionString, _fixture.IdentityMfaKey);
+        var ownerInvite = await identity.InviteAsync(tenant, ownerEmail, "owner");
+        await identity.AcceptInvitationAsync(ownerInvite.Token, "Pricing Owner", password);
+        var memberInvite = await identity.InviteAsync(tenant, memberEmail, "member");
+        var memberMembership = await identity.AcceptInvitationAsync(memberInvite.Token, "Pricing Member", password);
+
+        var companyId = Guid.NewGuid();
+        var partyId = Guid.NewGuid();
+        var inventory = new InventoryModule();
+        var billing = new BillingModule();
+        var seedActor = new SessionPrincipal(Guid.NewGuid(), tenant, "seed@example.test", "owner");
+        var taxPoint = new DateTimeOffset(2026, 2, 1, 0, 0, 0, TimeSpan.Zero);
+        Guid warehouseId;
+        Guid itemId;
+        await using (var unit = await new TenantUnitOfWorkFactory()
+                         .BeginAsync(_fixture.AppConnectionString, tenant))
+        {
+            var uom = await inventory.CreateUnitOfMeasureAsync(
+                unit,
+                new CreateUnitOfMeasureCommand($"EA-{Guid.NewGuid():N}"[..12], "Each"));
+            var warehouse = await inventory.CreateWarehouseAsync(
+                unit,
+                new CreateWarehouseCommand($"WH-{Guid.NewGuid():N}"[..24], "Pricing HTTP warehouse"));
+            warehouseId = warehouse.Id;
+            var item = await inventory.CreateItemAsync(
+                unit,
+                new CreateItemCommand(
+                    $"SKU-{Guid.NewGuid():N}",
+                    "Pricing HTTP item",
+                    100m,
+                    0.16m,
+                    false,
+                    "SYNTHETIC",
+                    null,
+                    uom.Id));
+            itemId = item.Id;
+            await inventory.ReceiveStockAsync(
+                unit,
+                new StockReceiptCommand(
+                    warehouseId,
+                    itemId,
+                    10m,
+                    80m,
+                    "VES",
+                    "seed",
+                    Guid.NewGuid(),
+                    null,
+                    Guid.NewGuid().ToString("N"),
+                    "pricing-http-stock",
+                    new DateOnly(2026, 1, 5)),
+                default);
+            await billing.PublishTaxRuleAsync(
+                unit,
+                new PublishTaxRuleCommand(
+                    "VAT",
+                    "VAT",
+                    "STANDARD",
+                    0.16m,
+                    false,
+                    "SYNTHETIC-TEST-SOURCE",
+                    new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                    null,
+                    Guid.NewGuid().ToString("N"),
+                    "pricing-http-tax"),
+                seedActor);
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await new TenantUnitOfWorkFactory()
+                         .BeginAsync(_fixture.AppConnectionString, tenant))
+        {
+            await new AuthorizationService().AssignScopeAsync(
+                unit,
+                seedActor,
+                memberMembership.UserId,
+                AccessScopeRef.Company(companyId));
+            await unit.CommitAsync();
+        }
+
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseSetting("ConnectionStrings:Avila", _fixture.AppConnectionString);
+                builder.UseSetting("ConnectionStrings:Identity", _fixture.IdentityConnectionString);
+                builder.UseSetting("Identity:MfaSecretKey", _fixture.IdentityMfaKey);
+            });
+        using var client = factory.CreateClient();
+        var ownerToken = await LoginAsync(client, ownerEmail, password, tenant);
+        var memberToken = await LoginAsync(client, memberEmail, password, tenant);
+
+        using (var policy = Request(
+                   HttpMethod.Put,
+                   "/api/v1/sales/discount-policy",
+                   new { thresholdAmount = 10m, requiredRole = "owner" },
+                   ownerToken))
+        {
+            policy.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(policy);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        Guid baseListId;
+        using (var createBase = Request(
+                   HttpMethod.Post,
+                   "/api/v1/sales/price-lists",
+                   new
+                   {
+                       companyId,
+                       code = "BASE-VES",
+                       name = "Base VES",
+                       currency = "VES",
+                       isBase = true,
+                       effectiveFrom = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                       effectiveTo = new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero)
+                   },
+                   ownerToken))
+        {
+            createBase.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(createBase);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            baseListId = json.RootElement.GetProperty("id").GetGuid();
+        }
+
+        using (var setBasePrice = Request(
+                   HttpMethod.Put,
+                   $"/api/v1/sales/price-lists/{baseListId}/items/{itemId}",
+                   new { unitPrice = 130m },
+                   ownerToken))
+        {
+            setBasePrice.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(setBasePrice);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        Guid customerListId;
+        using (var createCustomer = Request(
+                   HttpMethod.Post,
+                   "/api/v1/sales/price-lists",
+                   new
+                   {
+                       companyId,
+                       code = "VIP-VES",
+                       name = "VIP VES",
+                       currency = "VES",
+                       isBase = false,
+                       effectiveFrom = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                       effectiveTo = new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero)
+                   },
+                   ownerToken))
+        {
+            createCustomer.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(createCustomer);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            customerListId = json.RootElement.GetProperty("id").GetGuid();
+        }
+
+        using (var setCustomerPrice = Request(
+                   HttpMethod.Put,
+                   $"/api/v1/sales/price-lists/{customerListId}/items/{itemId}",
+                   new { unitPrice = 150m },
+                   ownerToken))
+        {
+            setCustomerPrice.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(setCustomerPrice);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        using (var assign = Request(
+                   HttpMethod.Put,
+                   "/api/v1/sales/customer-price-lists",
+                   new { companyId, partyId, currency = "VES", priceListId = customerListId },
+                   ownerToken))
+        {
+            assign.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(assign);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        using (var memberPriceList = Request(
+                   HttpMethod.Post,
+                   "/api/v1/sales/price-lists",
+                   new
+                   {
+                       companyId,
+                       code = "MEMBER-VES",
+                       name = "Member VES",
+                       currency = "VES",
+                       isBase = false,
+                       effectiveFrom = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                       effectiveTo = new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero)
+                   },
+                   memberToken))
+        {
+            memberPriceList.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(memberPriceList);
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
+
+        Guid quoteId;
+        using (var quote = Request(
+                   HttpMethod.Post,
+                   "/api/v1/sales/quotes",
+                   new
+                   {
+                       companyId,
+                       partyId,
+                       warehouseId,
+                       currency = "VES",
+                       taxPoint,
+                       lines = new[]
+                       {
+                           new
+                           {
+                               lineNumber = 1,
+                               itemId,
+                               description = "Pricing HTTP line",
+                               quantity = 2m,
+                               discountAmount = 20m,
+                               categoryCode = "STANDARD",
+                               taxes = new[] { new { taxType = "VAT", taxCode = "VAT" } }
+                           }
+                       }
+                   },
+                   memberToken))
+        {
+            quote.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(quote);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            quoteId = json.RootElement.GetProperty("id").GetGuid();
+            Assert.Equal(150m, json.RootElement.GetProperty("lines")[0].GetProperty("unitPrice").GetDecimal());
+            Assert.Equal(customerListId, json.RootElement.GetProperty("lines")[0].GetProperty("priceListId").GetGuid());
+            Assert.Equal("pending", json.RootElement.GetProperty("discountApprovalStatus").GetString());
+            Assert.NotEqual(JsonValueKind.Null, json.RootElement.GetProperty("discountApprovalRequestId").ValueKind);
+        }
+
+        using (var memberApprove = Request(
+                   HttpMethod.Post,
+                   $"/api/v1/sales/quotes/{quoteId}/discount-approval",
+                   new { approve = true, reason = "Member cannot approve" },
+                   memberToken))
+        {
+            memberApprove.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(memberApprove);
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
+
+        using (var ownerApprove = Request(
+                   HttpMethod.Post,
+                   $"/api/v1/sales/quotes/{quoteId}/discount-approval",
+                   new { approve = true, reason = "Manager approved" },
+                   ownerToken))
+        {
+            ownerApprove.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(ownerApprove);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal("approved", json.RootElement.GetProperty("discountApprovalStatus").GetString());
+        }
+
+        using (var confirm = Request(
+                   HttpMethod.Post,
+                   $"/api/v1/sales/quotes/{quoteId}/orders",
+                   new { taxPoint },
+                   ownerToken))
+        {
+            confirm.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(confirm);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
     }
 
     private static HttpRequestMessage Request(HttpMethod method, string path, object? body, string token)

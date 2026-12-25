@@ -20,6 +20,18 @@ public sealed class ApprovalRequiredException : Exception
     public decimal Amount { get; }
 }
 
+public sealed record ApprovalRequestDto(
+    Guid Id,
+    string Type,
+    Guid EntityId,
+    decimal Amount,
+    string Status,
+    Guid RequestedBy,
+    Guid? DecidedBy,
+    DateTimeOffset? DecidedAt,
+    string? Reason,
+    DateTimeOffset CreatedAt);
+
 /// <summary>
 /// Type/amount approval rules. A requester cannot approve their own request;
 /// missing or pending approval blocks the operation.
@@ -248,5 +260,47 @@ public sealed class ApprovalService
                 cancellationToken);
 
         return rule is not null && amount >= rule.ThresholdAmount;
+    }
+
+    public async Task<ApprovalRequestDto?> GetRequestAsync(
+        IUnitOfWork unitOfWork,
+        Guid requestId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = new PlatformDbContext(
+            unitOfWork.OptionsFor<PlatformDbContext>("platform"));
+        unitOfWork.Enlist(context);
+
+        var request = await context.ApprovalRequests
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                x => x.TenantId == unitOfWork.TenantId && x.Id == requestId,
+                cancellationToken);
+        return request is null
+            ? null
+            : new ApprovalRequestDto(
+                request.Id,
+                request.Type,
+                request.EntityId,
+                request.Amount,
+                request.Status,
+                request.RequestedBy,
+                request.DecidedBy,
+                request.DecidedAt,
+                request.Reason,
+                request.CreatedAt);
+    }
+
+    public async Task EnsureRequestApprovedAsync(
+        IUnitOfWork unitOfWork,
+        Guid requestId,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await GetRequestAsync(unitOfWork, requestId, cancellationToken)
+            ?? throw new DomainException("APPROVAL_REQUEST_NOT_FOUND");
+        if (request.Status != "approved")
+        {
+            throw new ApprovalRequiredException(request.Type, request.Amount);
+        }
     }
 }

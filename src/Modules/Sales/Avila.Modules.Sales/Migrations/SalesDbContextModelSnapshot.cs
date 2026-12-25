@@ -78,6 +78,61 @@ namespace Avila.Modules.Sales.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Avila.Modules.Sales.CustomerPriceList", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid>("PriceListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_list_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "PriceListId");
+
+                    b.HasIndex("TenantId", "CompanyId", "PartyId", "Currency")
+                        .IsUnique();
+
+                    b.ToTable("customer_price_lists", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_customer_price_lists_currency", "currency ~ '^[A-Z]{3}$'");
+                        });
+                });
+
             modelBuilder.Entity("Avila.Modules.Sales.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -212,6 +267,10 @@ namespace Avila.Modules.Sales.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("order_id");
 
+                    b.Property<Guid?>("PriceListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_list_id");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(19, 6)
                         .HasColumnType("numeric(19,6)")
@@ -315,6 +374,110 @@ namespace Avila.Modules.Sales.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Avila.Modules.Sales.PriceList", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTimeOffset>("EffectiveFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateTimeOffset?>("EffectiveTo")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("effective_to");
+
+                    b.Property<bool>("IsBase")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_base");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CompanyId", "Code")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "CompanyId", "Currency", "IsBase");
+
+                    b.ToTable("price_lists", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_price_lists_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_price_lists_effective", "effective_to IS NULL OR effective_to > effective_from");
+                        });
+                });
+
+            modelBuilder.Entity("Avila.Modules.Sales.PriceListItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<Guid>("PriceListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_list_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "PriceListId", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("price_list_items", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_price_list_items_price", "unit_price >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Avila.Modules.Sales.Quote", b =>
                 {
                     b.Property<Guid>("Id")
@@ -335,6 +498,10 @@ namespace Avila.Modules.Sales.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)")
                         .HasColumnName("currency");
+
+                    b.Property<Guid?>("DiscountApprovalRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("discount_approval_request_id");
 
                     b.Property<string>("Number")
                         .IsRequired()
@@ -434,6 +601,10 @@ namespace Avila.Modules.Sales.Migrations
                         .HasColumnType("numeric(19,4)")
                         .HasColumnName("line_total");
 
+                    b.Property<Guid?>("PriceListId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_list_id");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(19, 6)
                         .HasColumnType("numeric(19,6)")
@@ -476,6 +647,16 @@ namespace Avila.Modules.Sales.Migrations
                     b.ToTable("quote_lines", "sales");
                 });
 
+            modelBuilder.Entity("Avila.Modules.Sales.CustomerPriceList", b =>
+                {
+                    b.HasOne("Avila.Modules.Sales.PriceList", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PriceListId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Avila.Modules.Sales.OrderLine", b =>
                 {
                     b.HasOne("Avila.Modules.Sales.Order", null)
@@ -502,6 +683,16 @@ namespace Avila.Modules.Sales.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Avila.Modules.Sales.PriceListItem", b =>
+                {
+                    b.HasOne("Avila.Modules.Sales.PriceList", null)
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "PriceListId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Avila.Modules.Sales.QuoteLine", b =>
                 {
                     b.HasOne("Avila.Modules.Sales.Quote", null)
@@ -514,6 +705,11 @@ namespace Avila.Modules.Sales.Migrations
             modelBuilder.Entity("Avila.Modules.Sales.Order", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Avila.Modules.Sales.PriceList", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Avila.Modules.Sales.Quote", b =>

@@ -34,7 +34,7 @@ public sealed class FiscalBillingTests
         var otherTenant = Guid.NewGuid();
         var actor = Owner(tenant);
         var setup = await SetupAsync(tenant, completeFiscalProfile: true);
-        var (order, eventId) = await CreateConfirmedOrderAsync(setup, actor, tenant, 2m, 100m);
+        var (order, eventId) = await CreateConfirmedOrderAsync(setup, actor, tenant, 2m);
 
         var invoiceKey = Guid.NewGuid().ToString("N");
         var invoiceCommand = new ConsumeSalesOrderEventCommand(eventId, invoiceKey, "issue-invoice");
@@ -199,7 +199,7 @@ public sealed class FiscalBillingTests
         var tenant = Guid.NewGuid();
         var actor = Owner(tenant);
         var setup = await SetupAsync(tenant, completeFiscalProfile: false);
-        var (_, eventId) = await CreateConfirmedOrderAsync(setup, actor, tenant, 1m, 100m);
+        var (_, eventId) = await CreateConfirmedOrderAsync(setup, actor, tenant, 1m);
 
         await using (var unit = await BeginAsync(tenant))
         {
@@ -231,8 +231,7 @@ public sealed class FiscalBillingTests
         FiscalSetup setup,
         SessionPrincipal actor,
         Guid tenant,
-        decimal quantity,
-        decimal price)
+        decimal quantity)
     {
         var quoteKey = Guid.NewGuid().ToString("N");
         SalesQuoteDto quote;
@@ -246,7 +245,7 @@ public sealed class FiscalBillingTests
                     setup.WarehouseId,
                     "VES",
                     February,
-                    [new SalesQuoteLineInput(1, setup.ItemId, "Fiscal item", quantity, price, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
+                    [new SalesQuoteLineInput(1, setup.ItemId, "Fiscal item", quantity, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
                     quoteKey,
                     "fiscal-quote"),
                 actor);

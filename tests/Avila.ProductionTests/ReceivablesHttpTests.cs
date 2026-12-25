@@ -104,7 +104,7 @@ public sealed class ReceivablesHttpTests
                     warehouseId,
                     "VES",
                     February,
-                    [new SalesQuoteLineInput(1, itemId, "AR HTTP item", 2m, 100m, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
+                    [new SalesQuoteLineInput(1, itemId, "AR HTTP item", 2m, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
                     Guid.NewGuid().ToString("N"),
                     "ar-http-quote"),
                 actor);
