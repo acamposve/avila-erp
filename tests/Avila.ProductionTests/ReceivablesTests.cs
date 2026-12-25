@@ -265,7 +265,7 @@ public sealed class ReceivablesTests
                 setup.WarehouseId,
                 "VES",
                 February,
-                [new SalesQuoteLineInput(1, setup.ItemId, "AR item", 2m, 100m, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
+                [new SalesQuoteLineInput(1, setup.ItemId, "AR item", 2m, 0m, "STANDARD", [new TaxRuleSelection("VAT", "VAT")])],
                 Guid.NewGuid().ToString("N"),
                 "ar-quote"),
             actor);

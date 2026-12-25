@@ -1,11 +1,11 @@
-# Ventas y reservas — implementación R2-08
+# Ventas, precios, reservas y crédito — implementación R2-08 y T-017
 
-**Alcance:** R2-08 (cotizaciones, pedidos, reservas, límite de crédito y snapshot fiscal de pedido)
-**Estado:** Merged (R2-08); parcial; entregas, listas de precios, comisiones, devoluciones e integración de crédito con CxC pendientes
+**Alcance:** R2-08 (cotizaciones, pedidos, reservas, límite de crédito y snapshot fiscal de pedido) y T-017 (listas de precios, resolución de precio en servidor y aprobación de descuentos)
+**Estado:** R2-08 merged; T-017 parcial (rama `feature/t-017-sales`): listas de precios, resolución de precio y aprobación de descuentos implementadas; entregas, comisiones, devoluciones, precios por canal/segmento y descuentos porcentuales pendientes
 
 ## 1. Límites
 
-Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias de reserva. No escribe stock ni impuestos directamente:
+Sales posee cotizaciones, pedidos, líneas, perfiles de crédito, referencias de reserva, listas de precios, ítems de lista y asignaciones cliente-lista. No escribe stock ni impuestos directamente:
 
 - reserva y libera stock mediante `IInventoryModule`;
 - calcula y congela impuestos mediante `IBillingModule`;
@@ -19,7 +19,17 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 4. El pedido nace `confirmed`; no existe comando para editar su contenido. La cancelación libera reservas y cambia únicamente el estado, con auditoría y outbox.
 5. Las líneas de un pedido confirmado o cancelado están protegidas por triggers append-only/immutability en PostgreSQL.
 
-## 3. Reservas de stock
+## 3. Precios y descuentos
+
+- Las listas de precios se definen por tenant/compañía/moneda con vigencia `effective_from`/`effective_to`; una lista puede ser base de la compañía. Dos listas base de la misma compañía y moneda no pueden solaparse (bloqueo asesor + validación).
+- Cada cliente puede tener una lista asignada por compañía y moneda. La asignación no tiene vigencia propia; la vigencia de la lista se evalúa en el punto fiscal.
+- Resolución determinista en servidor, en este orden: lista asignada al cliente vigente, lista base vigente, precio del artículo en Inventory. El canal/segmento no está modelado todavía.
+- La línea de cotización guarda `unit_price` y `price_list_id` como snapshot; el pedido copia ambos. El cliente ya no envía precios unitarios en el contrato R2.
+- El descuento se captura por línea como monto. Si el total de descuentos alcanza el umbral configurado para `sales.quote.discount` y el actor no tiene `administration.approval.manage`, se crea una solicitud de aprobación y la cotización no puede confirmarse hasta que esté aprobada. Un actor con permiso de aprobación puede aplicar el descuento sin solicitud.
+- La aprobación se registra con `ApprovalService` (regla, solicitud, decisión y auditoría). El estado se expone en la cotización (`discountApprovalRequestId`, `discountApprovalStatus`).
+- Los cambios de lista, ítem de lista, asignación y política de descuento se auditan. Las cotizaciones y pedidos conservan el precio resuelto y el descuento aplicado.
+
+## 4. Reservas de stock
 
 - Cada línea de artículo inventariable llama a `ReserveStockAsync` de Inventory con `source_type = sales_order`, `source_id = order.id` y `source_line_id = order_line.id`.
 - La reserva es un compromiso, no una salida física. `available = on_hand - reserved`.
@@ -27,7 +37,7 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 - La cancelación libera cada reserva activa vía `ReleaseReservationAsync`; no se deduce stock dos veces.
 - Los artículos de servicio no generan reserva.
 
-## 4. Límite de crédito
+## 5. Límite de crédito
 
 - `sales.customer_credit_profiles` define un límite por tenant/compañía/cliente/moneda.
 - La exposición considerada es la suma de pedidos `confirmed` de esa compañía/cliente/moneda. No incluye CxC ni notas de crédito; la integración con el saldo real de CxC está diferida y el límite sigue usando pedidos confirmados (ver [receivables-engine.md](receivables-engine.md)).
@@ -35,26 +45,30 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 - Si no hay perfil configurado, el límite no se aplica. El límite se configura explícitamente (`PUT /api/v1/sales/credit-limits`).
 - No hay aprobación automática por exceso de crédito en este hito; el exceso se rechaza.
 
-## 5. Impuestos y snapshots
+## 6. Impuestos y snapshots
 
 - Las tasas, reglas y estados de validación vienen exclusivamente de R2-05. No hay tasas legales codificadas en Sales.
 - El snapshot del pedido referencia `document_type = sales_order` y `document_id = order.id`.
 - El snapshot y las líneas confirmadas no se recalculan cuando cambian reglas o precios.
 - La validación legal/contable sigue pendiente; Sales no emite comprobantes fiscales.
 
-## 6. Seguridad, idempotencia y observabilidad
+## 7. Seguridad, idempotencia y observabilidad
 
 - RLS forzada en tablas nuevas y registro en `platform.rls_policy_registry`; las tablas Sales existentes conservan su política.
-- Permisos: `sales.quote.create/read`, `sales.order.manage`, `sales.credit.manage`.
-- Idempotencia en creación de cotización, confirmación, cancelación y límite de crédito.
+- Permisos: `sales.quote.create/read`, `sales.order.manage`, `sales.credit.manage`, `sales.price.manage`.
+- La creación de cotización valida el alcance de compañía; un usuario `member` necesita un alcance de compañía asignado por el servicio de autorización. Owner/admin no requieren alcance explícito.
+- Idempotencia en creación de cotización, confirmación, cancelación, límite de crédito, alta/actualización de listas, asignación cliente-lista, configuración de política y decisión de descuento.
 - Eventos outbox: `sales.quote.created`, `sales.order.confirmed`, `sales.order.cancelled`, `sales.credit_limit.updated`.
-- Auditoría en las operaciones de documento y crédito.
+- Auditoría en las operaciones de documento, crédito, precios, asignaciones y aprobaciones.
+- Configuración de política: `PUT /api/v1/sales/discount-policy` (tenant-wide). Decisión: `POST /api/v1/sales/quotes/{quoteId}/discount-approval`.
 - Cancelación reversible; pedidos y líneas confirmados no se editan.
 
-## 7. Fuera de alcance
+## 8. Fuera de alcance
 
 - Entregas. La facturación fiscal, CxC, cobros y notas de crédito pertenecen a R2-09/R2-10 y no a Sales.
-- Comisiones, listas de precios, descuentos promocionales, vendedores y condiciones de pago.
+- Comisiones, vendedores y condiciones de pago.
+- Precios por canal o segmento (no existe todavía un modelo de canal/segmento en las cotizaciones).
+- Descuentos porcentuales, descuentos globales autorizados y descuentos promocionales adicionales.
 - Integración efectiva del límite de crédito con el saldo de CxC expuesto por R2-10 (diferida; no forma parte de R2-12A/B).
 - Aprobación de excepciones de crédito y conversión multimoneda.
 - Interfaces de usuario y reportes de ventas.

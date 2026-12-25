@@ -35,7 +35,7 @@ public sealed class SalesReservationsTests
         var itemId = setup.ItemIds[0];
 
         var quoteKey = Guid.NewGuid().ToString("N");
-        var quoteCommand = QuoteCommand(setup, itemId, 2m, 100m, quoteKey);
+        var quoteCommand = QuoteCommand(setup, itemId, 2m, quoteKey);
         SalesQuoteDto quote;
         await using (var unit = await BeginAsync(tenant))
         {
@@ -166,8 +166,8 @@ public sealed class SalesReservationsTests
             "VES",
             February,
             [
-                QuoteLine(1, setup.ItemIds[0], 3m, 100m),
-                QuoteLine(2, setup.ItemIds[1], 1m, 50m)
+                QuoteLine(1, setup.ItemIds[0], 3m),
+                QuoteLine(2, setup.ItemIds[1], 1m)
             ],
             quoteKey,
             "short-line-quote");
@@ -213,8 +213,8 @@ public sealed class SalesReservationsTests
         var actor = Owner(tenant);
         var setup = await SetupAsync(tenant, [3m]);
         var itemId = setup.ItemIds[0];
-        var firstQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m, 100m);
-        var secondQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m, 100m);
+        var firstQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m);
+        var secondQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m);
 
         var results = await Task.WhenAll(
             TryConfirmAsync(tenant, setup, actor, firstQuote.Id, "concurrent-stock-1"),
@@ -255,8 +255,8 @@ public sealed class SalesReservationsTests
             await unit.CommitAsync();
         }
 
-        var firstQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 1m, 200m);
-        var secondQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 1m, 200m);
+        var firstQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m);
+        var secondQuote = await CreateQuoteAsync(tenant, setup, actor, itemId, 2m);
         var results = await Task.WhenAll(
             TryConfirmAsync(tenant, setup, actor, firstQuote.Id, "concurrent-credit-1"),
             TryConfirmAsync(tenant, setup, actor, secondQuote.Id, "concurrent-credit-2"));
@@ -269,8 +269,8 @@ public sealed class SalesReservationsTests
         await using (var unit = await BeginAsync(tenant))
         {
             var balance = await setup.Inventory.GetStockBalanceAsync(unit, setup.WarehouseId, itemId);
-            Assert.Equal(1m, balance!.Reserved);
-            Assert.Equal(9m, balance.AvailableQuantity);
+            Assert.Equal(2m, balance!.Reserved);
+            Assert.Equal(8m, balance.AvailableQuantity);
         }
     }
 
@@ -279,13 +279,12 @@ public sealed class SalesReservationsTests
         SalesSetup setup,
         SessionPrincipal actor,
         Guid itemId,
-        decimal quantity,
-        decimal price)
+        decimal quantity)
     {
         await using var unit = await BeginAsync(tenant);
         var quote = await setup.Sales.CreateQuoteAsync(
             unit,
-            QuoteCommand(setup, itemId, quantity, price, Guid.NewGuid().ToString("N")),
+            QuoteCommand(setup, itemId, quantity, Guid.NewGuid().ToString("N")),
             actor);
         await unit.CommitAsync();
         return quote;
@@ -322,7 +321,6 @@ public sealed class SalesReservationsTests
         SalesSetup setup,
         Guid itemId,
         decimal quantity,
-        decimal price,
         string key)
         => new(
             setup.CompanyId,
@@ -330,20 +328,19 @@ public sealed class SalesReservationsTests
             setup.WarehouseId,
             "VES",
             February,
-            [QuoteLine(1, itemId, quantity, price)],
+            [QuoteLine(1, itemId, quantity)],
             key,
             $"quote-{key}");
 
     private static IReadOnlyList<Avila.Modules.Billing.Contracts.TaxRuleSelection> Taxes()
         => [new Avila.Modules.Billing.Contracts.TaxRuleSelection("VAT", "VAT")];
 
-    private static SalesQuoteLineInput QuoteLine(int lineNumber, Guid itemId, decimal quantity, decimal price)
+    private static SalesQuoteLineInput QuoteLine(int lineNumber, Guid itemId, decimal quantity)
         => new(
             lineNumber,
             itemId,
             $"Line {lineNumber}",
             quantity,
-            price,
             0m,
             "STANDARD",
             Taxes());
