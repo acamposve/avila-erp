@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\src\Modules\Sales\Avila.Modules.Sales\Avila.Modules.Sales.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\Avila.Modules.Billing\Avila.Modules.Billing.csproj" />
     <ProjectReference Include="..\..\src\Modules\Purchasing\Avila.Modules.Purchasing\Avila.Modules.Purchasing.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ledger\Avila.Modules.Ledger\Avila.Modules.Ledger.csproj" />
   </ItemGroup>
 
   <ItemGroup>

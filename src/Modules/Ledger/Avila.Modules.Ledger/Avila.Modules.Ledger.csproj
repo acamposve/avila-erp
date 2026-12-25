@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Avila.Modules.Ledger.Contracts\Avila.Modules.Ledger.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Avila.Platform\Avila.Platform.csproj" />
+    <ProjectReference Include="..\..\..\Avila.SharedKernel\Avila.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Administration\Avila.Modules.Administration.Contracts\Avila.Modules.Administration.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
