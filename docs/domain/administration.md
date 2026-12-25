@@ -19,7 +19,7 @@
 | `User` | `Membership`, `Session` | Identidad global y membresías |
 | `Role` | `RolePermission` | Plantilla de permisos |
 | `Party` | `PartyRole`, `Address`, `Contact` | Tercero único con roles de cliente/proveedor |
-| `ApprovalRule` | `ApprovalRequest` | Umbrales y aprobaciones |
+| `ApprovalRule` | `ApprovalRequest` | Umbrales por moneda y aprobaciones |
 | `Setting` | `SettingVersion` | Parámetros versionados con vigencia |
 | `SupportAccessGrant` | — | Acceso temporal auditado |
 | `Plan` | `PlanLimit`, `Subscription`, `UsageMeter` | Comercial SaaS |
@@ -116,6 +116,8 @@ Membresía: `Invitada → Activa → Suspendida → Revocada`.
 - Depende de `Platform` (tenancy, identidad, auditoría, numeración).
 - Es dependido por todos los módulos de negocio para maestros y configuración.
 - No depende de módulos de negocio.
+
+**Implementación DEC-026 (2026-12-25):** la identidad de una regla de aprobación es `(tenant, type, currency)` con alcance tenant-wide y sin conversión FX. Las reglas existentes sin moneda quedaron inactivas y pendientes de configuración; no se les asignó una moneda por defecto. La configuración de reglas se realiza en la superficie central de Administration (`GET/PUT /api/v1/administration/approval-rules`), con `administration.approval.manage`, idempotencia y auditoría; los tipos soportados son los del catálogo central. La moneda se valida contra el catálogo ISO 4217 central. La autorización de decisión sigue dependiendo de RBAC (`administration.approval.manage`). Ver [DEC-026](../decisions/DEC-026-approval-currency-thresholds.md), [administración de reglas](../architecture/approval-rule-administration.md) y [catálogo de monedas](../architecture/currency-catalog.md).
 
 **Implementación T-007 (2026-11-14):** alta de organización/empresa/sucursal, `fiscal_address`/`fiscal_profile_complete`, preferencia inicial `locale=es-VE` e invitación de administrador `owner`. `admin.branches` tiene RLS forzada; `avila_platform` crea el tenant global y `avila_app` no accede a `platform.tenants`. El aprovisionamiento es por etapas (platform → tenant → identity), no una transacción distribuida; la compensación, idempotencia y endpoint HTTP quedan pendientes.
 

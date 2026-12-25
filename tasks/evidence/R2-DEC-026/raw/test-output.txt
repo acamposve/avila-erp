@@ -1,0 +1,21 @@
+Test run for /home/alexcampos/projects/avila-erp/tests/Avila.IntegrationTests/bin/Release/net10.0/Avila.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+Test run for /home/alexcampos/projects/avila-erp/tests/Avila.ProductionTests/bin/Release/net10.0/Avila.ProductionTests.dll (.NETCoreApp,Version=v10.0)
+Test run for /home/alexcampos/projects/avila-erp/tests/Avila.UnitTests/bin/Release/net10.0/Avila.UnitTests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.2 (x64)
+
+VSTest version 18.0.2 (x64)
+
+VSTest version 18.0.2 (x64)
+
+Starting test execution, please wait...
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    33, Skipped:     0, Total:    33, Duration: 272 ms - Avila.UnitTests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 58 s - Avila.IntegrationTests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   161, Skipped:     0, Total:   161, Duration: 2 m 43 s - Avila.ProductionTests.dll (net10.0)

@@ -21,5 +21,6 @@ public sealed class PurchasingMathTests
         Assert.Throws<DomainException>(() => PurchasingMath.BaseQuantity(1m, 0m));
         Assert.Throws<DomainException>(() => PurchasingMath.BaseUnitCost(10m, 0m));
         Assert.Throws<DomainException>(() => PurchasingMath.NormalizeCurrency("US1"));
+        Assert.Throws<DomainException>(() => PurchasingMath.NormalizeCurrency("ABC"));
     }
 }

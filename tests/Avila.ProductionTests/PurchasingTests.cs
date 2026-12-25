@@ -62,8 +62,17 @@ public sealed class PurchasingTests
                     Guid.NewGuid().ToString("N"),
                     "purchase-tax-setup"),
                 requester);
-            await new ApprovalService(new AuthorizationService(), new AuditService())
-                .ConfigureRuleAsync(unit, requester, "purchasing.purchase_order", 1m);
+            await new ApprovalRuleAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .ConfigureRuleAsync(
+                    unit,
+                    requester,
+                    ApprovalTypes.PurchasingPurchaseOrder,
+                    "VES",
+                    1m,
+                    "purchasing-order-rule",
+                    "purchasing-order-rule");
             await unit.CommitAsync();
         }
 

@@ -16,6 +16,7 @@ public sealed class SalesMathTests
         Assert.Throws<DomainException>(() => SalesMath.NormalizeUnitPrice(-0.01m));
         Assert.Throws<DomainException>(() => SalesMath.NormalizeDiscount(-1m));
         Assert.Throws<DomainException>(() => SalesMath.NormalizeCurrency("US"));
+        Assert.Throws<DomainException>(() => SalesMath.NormalizeCurrency("ABC"));
     }
 
     [Fact]

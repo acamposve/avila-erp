@@ -12,7 +12,7 @@ namespace Avila.Modules.Inventory;
 
 internal sealed partial class StockLedgerService
 {
-    private const string AdjustmentApprovalType = "inventory.adjustment";
+    private const string AdjustmentApprovalType = ApprovalTypes.InventoryAdjustment;
 
     public async Task<StockTransferDto> TransferStockAsync(
         IUnitOfWork unitOfWork,
@@ -484,11 +484,15 @@ internal sealed partial class StockLedgerService
             BusinessDate = command.BusinessDate
         };
         var approvals = new ApprovalService(new AuthorizationService(), new AuditService());
-        if (await approvals.RequiresApprovalAsync(
-                unitOfWork,
-                AdjustmentApprovalType,
-                totalCost,
-                cancellationToken))
+        // DEC-026: rules are matched by adjustment currency. Absence of a rule
+        // preserves Inventory's existing opt-in approval semantics.
+        var evaluation = await approvals.EvaluateAsync(
+            unitOfWork,
+            AdjustmentApprovalType,
+            totalCost,
+            currency,
+            cancellationToken);
+        if (evaluation == ApprovalEvaluation.Required)
         {
             adjustment.ApprovalRequestId = await approvals.RequestAsync(
                 unitOfWork,
@@ -496,6 +500,7 @@ internal sealed partial class StockLedgerService
                 AdjustmentApprovalType,
                 adjustment.Id,
                 totalCost,
+                currency,
                 adjustment.Reason,
                 cancellationToken);
         }
@@ -648,6 +653,7 @@ internal sealed partial class StockLedgerService
                 AdjustmentApprovalType,
                 adjustment.Id,
                 adjustment.TotalCost,
+                adjustment.Currency,
                 cancellationToken);
         }
 

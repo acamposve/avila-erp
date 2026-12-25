@@ -51,7 +51,7 @@ Orden determinista, ejecutado **en servidor**:
 
 Luego:
 
-- Descuento por línea (porcentaje o monto) con umbral.
+- Descuento por línea (porcentaje o monto) con umbral por moneda. Sin regla para la moneda de la cotización y con descuento, el descuento no se aplica; una cotización sin descuento no se bloquea. No se convierten importes.
 - Descuento global autorizado.
 - Impuesto según regla vigente del artículo y del cliente.
 - Redondeo por línea según [ADR-004](../decisions/ADR-004-money-and-rounding.md).

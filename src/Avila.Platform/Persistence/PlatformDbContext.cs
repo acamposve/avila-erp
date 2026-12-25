@@ -142,6 +142,13 @@ public sealed class ApprovalRule
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
     public string Type { get; set; } = string.Empty;
+
+    /// <summary>
+    /// ISO 4217 currency of <see cref="ThresholdAmount"/>. A null value identifies
+    /// a legacy pre-DEC-026 rule pending configuration; such a rule is inactive and
+    /// is never selected for approval decisions.
+    /// </summary>
+    public string? Currency { get; set; }
     public decimal ThresholdAmount { get; set; }
 
     /// <summary>
@@ -160,6 +167,7 @@ public sealed class ApprovalRequest
     public string Type { get; set; } = string.Empty;
     public Guid EntityId { get; set; }
     public decimal Amount { get; set; }
+    public string? Currency { get; set; }
     public string Status { get; set; } = "pending";
     public Guid RequestedBy { get; set; }
     public Guid? DecidedBy { get; set; }
@@ -412,17 +420,29 @@ public sealed class PlatformDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<ApprovalRule>(entity =>        {
-            entity.ToTable("approval_rules", "platform");
+        modelBuilder.Entity<ApprovalRule>(entity =>
+        {
+            entity.ToTable("approval_rules", "platform", table =>
+            {
+                table.HasCheckConstraint(
+                    "ck_approval_rules_currency",
+                    "(currency IS NULL AND NOT is_active) OR (currency IS NOT NULL AND currency ~ '^[A-Z]{3}$')");
+            });
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).HasColumnName("id");
             entity.Property(x => x.TenantId).HasColumnName("tenant_id");
             entity.Property(x => x.Type).HasColumnName("type").HasMaxLength(60);
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
             entity.Property(x => x.ThresholdAmount).HasColumnName("threshold_amount").HasPrecision(19, 4);
             entity.Property(x => x.RequiredRole).HasColumnName("required_role").HasMaxLength(32);
             entity.Property(x => x.IsActive).HasColumnName("is_active");
             entity.Property(x => x.CreatedAt).HasColumnName("created_at");
-            entity.HasIndex(x => new { x.TenantId, x.Type }).IsUnique();
+            entity.HasIndex(x => new { x.TenantId, x.Type, x.Currency })
+                .IsUnique()
+                .HasFilter("currency IS NOT NULL");
+            entity.HasIndex(x => new { x.TenantId, x.Type })
+                .IsUnique()
+                .HasFilter("currency IS NULL");
         });
 
         modelBuilder.Entity<ApprovalRequest>(entity =>
@@ -434,13 +454,14 @@ public sealed class PlatformDbContext : DbContext
             entity.Property(x => x.Type).HasColumnName("type").HasMaxLength(60);
             entity.Property(x => x.EntityId).HasColumnName("entity_id");
             entity.Property(x => x.Amount).HasColumnName("amount").HasPrecision(19, 4);
+            entity.Property(x => x.Currency).HasColumnName("currency").HasMaxLength(3);
             entity.Property(x => x.Status).HasColumnName("status").HasMaxLength(24);
             entity.Property(x => x.RequestedBy).HasColumnName("requested_by");
             entity.Property(x => x.DecidedBy).HasColumnName("decided_by");
             entity.Property(x => x.DecidedAt).HasColumnName("decided_at");
             entity.Property(x => x.Reason).HasColumnName("reason").HasMaxLength(1000);
             entity.Property(x => x.CreatedAt).HasColumnName("created_at");
-            entity.HasIndex(x => new { x.TenantId, x.Type, x.EntityId, x.Status });
+            entity.HasIndex(x => new { x.TenantId, x.Type, x.EntityId, x.Currency, x.Status });
         });
 
         modelBuilder.Entity<TenantLifecycle>(entity =>

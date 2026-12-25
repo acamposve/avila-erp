@@ -17,6 +17,8 @@ public sealed class PayablesMathTests
         Assert.Throws<DomainException>(() => PayablesMath.NormalizePaymentAmount(0m));
         Assert.Throws<DomainException>(() => PayablesMath.NormalizeAllocationAmount(-1m));
         Assert.Throws<DomainException>(() => PayablesMath.NormalizeSignedAmount(0m));
+        Assert.Equal("VES", PayablesMath.NormalizeCurrency(" ves "));
+        Assert.Throws<DomainException>(() => PayablesMath.NormalizeCurrency("ABC"));
     }
 
     [Fact]

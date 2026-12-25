@@ -1,7 +1,7 @@
 # Revisión de consistencia documental — ÁVILA ERP
 
-**Versión:** 1.5 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
-**Estado:** revisión viva; la línea base 2026-11-08 está cerrada; F-24…F-30 siguen pendientes de decisión, F-31…F-33 son correcciones documentales, F-34 registra una propuesta arquitectónica pendiente (ADR-015) y O-09 quedó cubierto en la revisión post-T-017; O-10/O-11 siguen abiertos
+**Versión:** 1.7 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
+**Estado:** revisión viva; la línea base 2026-11-08 está cerrada; F-24…F-30 siguen pendientes de decisión, F-31…F-33 son correcciones documentales, F-34 registra una propuesta arquitectónica pendiente (ADR-015), O-09 quedó cubierto en la revisión post-T-017, O-10 quedó resuelto por DEC-026, O-11 quedó auditado con recomendación pendiente de autorización y O-12 registra una desalineación del inventario de tablas
 
 ## 1. Propósito
 
@@ -184,8 +184,9 @@ Además, los **ADR-001…ADR-006** deben ratificarse formalmente en el consejo t
 | O-07 | La base de comisiones estaba implícita | Registrada como `DEC-019` |
 | O-08 | El recosteo de inventario no estaba decidido | Registrado como `DEC-018` |
 | O-09 | El flujo de vendedor con descuento (rol `member`) exige un alcance de compañía, pero no había endpoint público para asignar scopes; solo existía `AuthorizationService.AssignScopeAsync` | Resuelto en la revisión post-T-017: endpoints de Administration para asignar/consultar scopes de compañía, con permisos, membresía, idempotencia y auditoría; ver [t-017-post-review.md](architecture/t-017-post-review.md). Pendiente de verificación humana |
-| O-10 | `ApprovalRule` compara `ThresholdAmount` sin moneda; una cotización VES y una USD comparten el mismo umbral numérico | Registrada como `DEC-026` (propuesta): umbral independiente por moneda, sin conversión ni segmentación por compañía inicial; decidir reglas existentes y monedas sin regla |
-| O-11 | `ApprovalRule.RequiredRole` no participa en la autorización de decisiones | Retirado de la configuración pública de descuentos; la autorización es `administration.approval.manage`. La columna legada `required_role` permanece para evitar una migración destructiva no autorizada; proponer eliminación posterior |
+| O-10 | `ApprovalRule` comparaba `ThresholdAmount` sin moneda; una cotización VES y una USD compartían el mismo umbral numérico | Resuelto por [DEC-026](decisions/DEC-026-approval-currency-thresholds.md) (2026-12-25): identidad por tipo y moneda, sin conversión FX ni segmentación por compañía; las reglas sin moneda quedan pendientes e inactivas y los descuentos sin regla para su moneda fallan cerrado. La configuración es central en Administration y la moneda se valida contra el [catálogo ISO 4217](architecture/currency-catalog.md) |
+| O-11 | `ApprovalRule.RequiredRole` no participa en la autorización de decisiones | Auditoría concluye que es redundante y que la autorización efectiva es `administration.approval.manage`; se recomienda eliminarlo en una migración futura, pero la columna permanece hasta autorización explícita. Ver [required-role-audit.md](architecture/required-role-audit.md) |
+| O-12 | El inventario de [database-design.md](architecture/database-design.md) ubica `approval_rules` y `approval_requests` en `admin`, pero las migraciones las materializan en `platform`; la lista de tablas de `platform` tampoco coincide con todas las migraciones | Reconciliar el inventario con las migraciones reales en una corrección documental separada; no bloquea DEC-026 |
 
 ## 10. Recomendación de siguiente paso
 
@@ -225,3 +226,5 @@ Las verificaciones se ejecutaron con scripts locales de resolución de rutas y e
 | 1.3 | 2026-12-25 | Separación dependencia técnica/autorización (F-33) y verificación del dispatcher con propuesta ADR-015 (F-34) |
 | 1.4 | 2026-12-25 | Observación O-09: brecha de asignación pública de scopes para vendedores |
 | 1.5 | 2026-12-25 | Revisión post-T-017: O-09 cubierto, O-10 monedas/DEC-026, O-11 RequiredRole legado |
+| 1.6 | 2026-12-25 | DEC-026 aprobada e implementada: O-10 resuelto; O-11 auditado con recomendación de retiro pendiente de autorización; O-12 registra desalineación del inventario de tablas |
+| 1.7 | 2026-12-25 | Corrección DEC-026: configuración central de reglas para Ventas/Compras/Inventario y validación ISO 4217 centralizada |

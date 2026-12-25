@@ -55,9 +55,6 @@ public sealed record AssignCustomerPriceListRequest(
     string Currency,
     Guid PriceListId);
 
-public sealed record ConfigureDiscountPolicyRequest(
-    decimal ThresholdAmount);
-
 public sealed record DecideDiscountApprovalRequest(
     bool Approve,
     string Reason);
@@ -78,7 +75,6 @@ public static class SalesEndpoints
         app.MapPut("/api/v1/sales/customer-price-lists", AssignCustomerPriceListAsync);
         app.MapGet("/api/v1/sales/price-lists/{priceListId:guid}", GetPriceListAsync);
         app.MapGet("/api/v1/sales/customer-price-lists", GetCustomerPriceListAsync);
-        app.MapPut("/api/v1/sales/discount-policy", ConfigureDiscountPolicyAsync);
         app.MapPost("/api/v1/sales/quotes/{quoteId:guid}/discount-approval", DecideDiscountApprovalAsync);
         return app;
     }
@@ -359,31 +355,6 @@ public static class SalesEndpoints
             return dto is null ? Results.NotFound() : Results.Ok(dto);
         }
         catch (DomainException exception) { return Results.Conflict(new { error = "SALES_CUSTOMER_PRICE_LIST_REJECTED", message = exception.Message }); }
-    }
-
-    private static async Task<IResult> ConfigureDiscountPolicyAsync(
-        ConfigureDiscountPolicyRequest request,
-        HttpContext context,
-        ISalesOperationsModule module,
-        AuthorizationService authorization,
-        CancellationToken cancellationToken)
-    {
-        var idempotencyKey = IdempotencyKey(context);
-        if (idempotencyKey is null) return Results.BadRequest(new { error = "IDEMPOTENCY_KEY_REQUIRED" });
-        if (context.Items[typeof(SessionPrincipal)] is not SessionPrincipal principal) return Results.Unauthorized();
-        if (!await AllowedAsync(context, authorization, Permissions.AdministrationApprovalManage, cancellationToken)) return Results.StatusCode(StatusCodes.Status403Forbidden);
-        try
-        {
-            var dto = await module.ConfigureDiscountPolicyAsync(
-                Unit(context),
-                new ConfigureDiscountPolicyCommand(request.ThresholdAmount, idempotencyKey, context.TraceIdentifier),
-                principal,
-                cancellationToken);
-            return Results.Ok(dto);
-        }
-        catch (IdempotencyConflictException exception) { return Results.Conflict(new { error = exception.Code, message = exception.Message }); }
-        catch (AuthorizationException) { return Results.StatusCode(StatusCodes.Status403Forbidden); }
-        catch (DomainException exception) { return Results.Conflict(new { error = "SALES_DISCOUNT_POLICY_REJECTED", message = exception.Message }); }
     }
 
     private static async Task<IResult> DecideDiscountApprovalAsync(

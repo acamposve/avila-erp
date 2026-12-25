@@ -9,15 +9,42 @@ namespace Avila.Platform.Approvals;
 
 public sealed class ApprovalRequiredException : Exception
 {
-    public ApprovalRequiredException(string type, decimal amount)
-        : base($"Approval is required for {type} at {amount}.")
+    public ApprovalRequiredException(string type, decimal amount, string? currency = null)
+        : base(currency is null
+            ? $"Approval is required for {type} at {amount}."
+            : $"Approval is required for {type} at {currency} {amount}.")
     {
         Type = type;
         Amount = amount;
+        Currency = currency;
     }
 
     public string Type { get; }
     public decimal Amount { get; }
+    public string? Currency { get; }
+}
+
+/// <summary>
+/// Result of evaluating an amount against the active policy for its currency.
+/// <see cref="RuleMissing"/> is explicit so callers can choose the policy for
+/// their module instead of silently treating the absence as approval.
+/// </summary>
+public enum ApprovalEvaluation
+{
+    NotRequired,
+    Required,
+    RuleMissing
+}
+
+public sealed record ApprovalRuleDto(
+    Guid Id,
+    string Type,
+    string? Currency,
+    decimal ThresholdAmount,
+    bool IsActive,
+    DateTimeOffset CreatedAt)
+{
+    public bool PendingConfiguration => Currency is null;
 }
 
 public sealed record ApprovalRequestDto(
@@ -25,6 +52,7 @@ public sealed record ApprovalRequestDto(
     string Type,
     Guid EntityId,
     decimal Amount,
+    string? Currency,
     string Status,
     Guid RequestedBy,
     Guid? DecidedBy,
@@ -33,8 +61,10 @@ public sealed record ApprovalRequestDto(
     DateTimeOffset CreatedAt);
 
 /// <summary>
-/// Type/amount approval rules. A requester cannot approve their own request;
-/// missing or pending approval blocks the operation.
+/// Tenant-wide approval rules identified by type and currency. Amounts are
+/// compared only in the rule's currency; there is no FX conversion. A requester
+/// cannot approve their own request; missing or pending approval blocks the
+/// operation. Rules without a currency are legacy pending rows and are ignored.
 /// </summary>
 public sealed class ApprovalService
 {
@@ -51,18 +81,25 @@ public sealed class ApprovalService
         IUnitOfWork unitOfWork,
         SessionPrincipal actor,
         string type,
+        string currency,
         decimal thresholdAmount,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? correlationId = null)
     {
-        if (string.IsNullOrWhiteSpace(type) || thresholdAmount < 0)
+        if (thresholdAmount < 0)
         {
-            throw new DomainException("Approval type and non-negative threshold are required.");
+            throw new DomainException("APPROVAL_THRESHOLD_INVALID");
         }
+
+        var normalizedType = ApprovalTypes.Normalize(type);
+        var normalizedCurrency = CurrencyCode.Normalize(currency, "APPROVAL_CURRENCY_INVALID");
+        var threshold = Money.Round(thresholdAmount);
 
         await _authorization.EnsureAllowedAsync(
             unitOfWork,
             actor,
             Permissions.AdministrationApprovalManage,
+            correlationId: correlationId,
             cancellationToken: cancellationToken);
 
         await using var context = new PlatformDbContext(
@@ -70,7 +107,15 @@ public sealed class ApprovalService
         unitOfWork.Enlist(context);
 
         var rule = await context.ApprovalRules
-            .SingleOrDefaultAsync(x => x.TenantId == unitOfWork.TenantId && x.Type == type, cancellationToken);
+            .SingleOrDefaultAsync(
+                x => x.TenantId == unitOfWork.TenantId
+                     && x.Type == normalizedType
+                     && x.Currency == normalizedCurrency,
+                cancellationToken);
+
+        object? before = rule is null
+            ? null
+            : new { rule.Type, rule.Currency, rule.ThresholdAmount, rule.IsActive };
 
         if (rule is null)
         {
@@ -78,14 +123,15 @@ public sealed class ApprovalService
             {
                 Id = Guid.NewGuid(),
                 TenantId = unitOfWork.TenantId,
-                Type = type,
-                ThresholdAmount = thresholdAmount
+                Type = normalizedType,
+                Currency = normalizedCurrency,
+                ThresholdAmount = threshold
             };
             context.ApprovalRules.Add(rule);
         }
         else
         {
-            rule.ThresholdAmount = thresholdAmount;
+            rule.ThresholdAmount = threshold;
             rule.IsActive = true;
         }
 
@@ -97,9 +143,9 @@ public sealed class ApprovalService
             "approval.rule.configured",
             "approval_rule",
             rule.Id,
-            before: null,
-            after: new { rule.Type, rule.ThresholdAmount },
-            correlationId: rule.Id.ToString("N"),
+            before: before,
+            after: new { rule.Type, rule.Currency, rule.ThresholdAmount, rule.IsActive },
+            correlationId: correlationId ?? rule.Id.ToString("N"),
             cancellationToken);
 
         return rule.Id;
@@ -111,13 +157,17 @@ public sealed class ApprovalService
         string type,
         Guid entityId,
         decimal amount,
+        string currency,
         string reason,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(reason) || amount < 0)
+        if (string.IsNullOrWhiteSpace(reason) || amount < 0)
         {
-            throw new DomainException("Approval type, reason and non-negative amount are required.");
+            throw new DomainException("Approval reason and non-negative amount are required.");
         }
+
+        var normalizedType = ApprovalTypes.Normalize(type);
+        var normalizedCurrency = CurrencyCode.Normalize(currency, "APPROVAL_CURRENCY_INVALID");
 
         await using var context = new PlatformDbContext(
             unitOfWork.OptionsFor<PlatformDbContext>("platform"));
@@ -127,9 +177,10 @@ public sealed class ApprovalService
         {
             Id = Guid.NewGuid(),
             TenantId = unitOfWork.TenantId,
-            Type = type,
+            Type = normalizedType,
             EntityId = entityId,
             Amount = amount,
+            Currency = normalizedCurrency,
             Status = "pending",
             RequestedBy = actor.UserId,
             Reason = reason.Trim()
@@ -145,7 +196,7 @@ public sealed class ApprovalService
             "approval_request",
             request.Id,
             before: null,
-            after: new { request.Type, request.EntityId, request.Amount, request.Reason },
+            after: new { request.Type, request.EntityId, request.Amount, request.Currency, request.Reason },
             correlationId: request.Id.ToString("N"),
             cancellationToken);
 
@@ -211,15 +262,22 @@ public sealed class ApprovalService
         string type,
         Guid entityId,
         decimal amount,
+        string currency,
         CancellationToken cancellationToken = default)
     {
+        var normalizedType = ApprovalTypes.Normalize(type);
+        var normalizedCurrency = CurrencyCode.Normalize(currency, "APPROVAL_CURRENCY_INVALID");
         await using var context = new PlatformDbContext(
             unitOfWork.OptionsFor<PlatformDbContext>("platform"));
         unitOfWork.Enlist(context);
 
         var rule = await context.ApprovalRules
+            .AsNoTracking()
             .SingleOrDefaultAsync(
-                x => x.TenantId == unitOfWork.TenantId && x.Type == type && x.IsActive,
+                x => x.TenantId == unitOfWork.TenantId
+                     && x.Type == normalizedType
+                     && x.Currency == normalizedCurrency
+                     && x.IsActive,
                 cancellationToken);
 
         if (rule is null || amount < rule.ThresholdAmount)
@@ -229,34 +287,94 @@ public sealed class ApprovalService
 
         var approved = await context.ApprovalRequests.AnyAsync(
             x => x.TenantId == unitOfWork.TenantId
-                 && x.Type == type
+                 && x.Type == normalizedType
                  && x.EntityId == entityId
                  && x.Amount == amount
+                 && x.Currency == normalizedCurrency
                  && x.Status == "approved",
             cancellationToken);
 
         if (!approved)
         {
-            throw new ApprovalRequiredException(type, amount);
+            throw new ApprovalRequiredException(normalizedType, amount, normalizedCurrency);
         }
     }
 
-    public async Task<bool> RequiresApprovalAsync(
+    public async Task<ApprovalEvaluation> EvaluateAsync(
         IUnitOfWork unitOfWork,
         string type,
         decimal amount,
+        string currency,
         CancellationToken cancellationToken = default)
     {
+        if (amount < 0m)
+        {
+            throw new DomainException("APPROVAL_AMOUNT_INVALID");
+        }
+
+        var normalizedType = ApprovalTypes.Normalize(type);
+        var normalizedCurrency = CurrencyCode.Normalize(currency, "APPROVAL_CURRENCY_INVALID");
         await using var context = new PlatformDbContext(
             unitOfWork.OptionsFor<PlatformDbContext>("platform"));
         unitOfWork.Enlist(context);
 
         var rule = await context.ApprovalRules
+            .AsNoTracking()
             .SingleOrDefaultAsync(
-                x => x.TenantId == unitOfWork.TenantId && x.Type == type && x.IsActive,
+                x => x.TenantId == unitOfWork.TenantId
+                     && x.Type == normalizedType
+                     && x.Currency == normalizedCurrency
+                     && x.IsActive,
                 cancellationToken);
 
-        return rule is not null && amount >= rule.ThresholdAmount;
+        if (rule is null)
+        {
+            return ApprovalEvaluation.RuleMissing;
+        }
+
+        return amount >= rule.ThresholdAmount
+            ? ApprovalEvaluation.Required
+            : ApprovalEvaluation.NotRequired;
+    }
+
+    public async Task<ApprovalRuleDto?> GetRuleAsync(
+        IUnitOfWork unitOfWork,
+        Guid ruleId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = new PlatformDbContext(
+            unitOfWork.OptionsFor<PlatformDbContext>("platform"));
+        unitOfWork.Enlist(context);
+        var rule = await context.ApprovalRules
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                x => x.TenantId == unitOfWork.TenantId && x.Id == ruleId,
+                cancellationToken);
+        return rule is null ? null : ToRuleDto(rule);
+    }
+
+    public async Task<IReadOnlyList<ApprovalRuleDto>> GetRulesAsync(
+        IUnitOfWork unitOfWork,
+        string? type = null,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedType = type is null ? null : ApprovalTypes.Normalize(type);
+        await using var context = new PlatformDbContext(
+            unitOfWork.OptionsFor<PlatformDbContext>("platform"));
+        unitOfWork.Enlist(context);
+        var query = context.ApprovalRules
+            .AsNoTracking()
+            .Where(x => x.TenantId == unitOfWork.TenantId);
+        if (normalizedType is not null)
+        {
+            query = query.Where(x => x.Type == normalizedType);
+        }
+
+        var rules = await query
+            .OrderBy(x => x.Type)
+            .ThenBy(x => x.Currency)
+            .ToListAsync(cancellationToken);
+        return rules.Select(ToRuleDto).ToList();
     }
 
     public async Task<ApprovalRequestDto?> GetRequestAsync(
@@ -280,6 +398,7 @@ public sealed class ApprovalService
                 request.Type,
                 request.EntityId,
                 request.Amount,
+                request.Currency,
                 request.Status,
                 request.RequestedBy,
                 request.DecidedBy,
@@ -291,13 +410,39 @@ public sealed class ApprovalService
     public async Task EnsureRequestApprovedAsync(
         IUnitOfWork unitOfWork,
         Guid requestId,
+        string type,
+        decimal amount,
+        string currency,
         CancellationToken cancellationToken = default)
     {
+        if (amount < 0m)
+        {
+            throw new DomainException("Approval request identity is invalid.");
+        }
+
+        var normalizedType = ApprovalTypes.Normalize(type);
+        var normalizedCurrency = CurrencyCode.Normalize(currency, "APPROVAL_CURRENCY_INVALID");
         var request = await GetRequestAsync(unitOfWork, requestId, cancellationToken)
             ?? throw new DomainException("APPROVAL_REQUEST_NOT_FOUND");
+        if (!string.Equals(request.Type, normalizedType, StringComparison.Ordinal)
+            || request.Amount != amount
+            || !string.Equals(request.Currency, normalizedCurrency, StringComparison.Ordinal))
+        {
+            throw new DomainException("APPROVAL_REQUEST_MISMATCH");
+        }
+
         if (request.Status != "approved")
         {
-            throw new ApprovalRequiredException(request.Type, request.Amount);
+            throw new ApprovalRequiredException(request.Type, request.Amount, request.Currency);
         }
     }
+
+    private static ApprovalRuleDto ToRuleDto(ApprovalRule rule)
+        => new(
+            rule.Id,
+            rule.Type,
+            rule.Currency,
+            rule.ThresholdAmount,
+            rule.IsActive,
+            rule.CreatedAt);
 }

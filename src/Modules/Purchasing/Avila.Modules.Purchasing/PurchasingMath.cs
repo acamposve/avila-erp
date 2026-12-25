@@ -9,17 +9,7 @@ public static class PurchasingMath
     public const int CostScale = 6;
 
     public static string NormalizeCurrency(string? currency)
-    {
-        var normalized = currency?.Trim().ToUpperInvariant();
-        if (normalized is null
-            || normalized.Length != 3
-            || normalized.Any(character => character is < 'A' or > 'Z'))
-        {
-            throw new DomainException("PURCHASING_CURRENCY_INVALID");
-        }
-
-        return normalized;
-    }
+        => CurrencyCode.Normalize(currency, "PURCHASING_CURRENCY_INVALID");
 
     public static decimal NormalizeQuantity(decimal quantity)
     {

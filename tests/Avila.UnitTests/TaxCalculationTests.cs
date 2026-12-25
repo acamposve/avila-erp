@@ -23,5 +23,6 @@ public sealed class TaxCalculationTests
         Assert.Throws<DomainException>(() => TaxCalculationMath.CalculateTaxAmount(10m, -0.1m, false));
         Assert.Throws<DomainException>(() => TaxCalculationMath.CalculateTaxAmount(10m, 0.1m, true));
         Assert.Throws<DomainException>(() => TaxCalculationMath.NormalizeCurrency("US1"));
+        Assert.Throws<DomainException>(() => TaxCalculationMath.NormalizeCurrency("ABC"));
     }
 }

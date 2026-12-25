@@ -35,17 +35,7 @@ public static class StockValuation
     }
 
     public static string NormalizeCurrency(string? currency)
-    {
-        var normalized = currency?.Trim().ToUpperInvariant();
-        if (normalized is null
-            || normalized.Length != 3
-            || normalized.Any(character => character is < 'A' or > 'Z'))
-        {
-            throw new DomainException("INVENTORY_CURRENCY_INVALID");
-        }
-
-        return normalized;
-    }
+        => CurrencyCode.Normalize(currency, "INVENTORY_CURRENCY_INVALID");
 
     /// <summary>
     /// Weighted average after a receipt. A zero or negative previous quantity

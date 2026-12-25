@@ -1,4 +1,5 @@
 using Avila.Modules.Billing.Contracts;
+using Avila.Platform.Approvals;
 using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 
@@ -118,17 +119,8 @@ public sealed record CreditLimitDto(
 
 public static class SalesApprovalTypes
 {
-    public const string QuoteDiscount = "sales.quote.discount";
+    public const string QuoteDiscount = ApprovalTypes.SalesQuoteDiscount;
 }
-
-public sealed record ConfigureDiscountPolicyCommand(
-    decimal ThresholdAmount,
-    string IdempotencyKey,
-    string CorrelationId);
-
-public sealed record DiscountPolicyDto(
-    string Type,
-    decimal ThresholdAmount);
 
 public sealed record DecideDiscountApprovalCommand(
     Guid QuoteId,
@@ -230,12 +222,6 @@ public interface ISalesOperationsModule
     Task<CustomerPriceListDto> AssignCustomerPriceListAsync(
         IUnitOfWork unitOfWork,
         AssignCustomerPriceListCommand command,
-        SessionPrincipal actor,
-        CancellationToken cancellationToken = default);
-
-    Task<DiscountPolicyDto> ConfigureDiscountPolicyAsync(
-        IUnitOfWork unitOfWork,
-        ConfigureDiscountPolicyCommand command,
         SessionPrincipal actor,
         CancellationToken cancellationToken = default);
 

@@ -16,7 +16,7 @@ namespace Avila.Modules.Purchasing;
 
 public sealed class PurchasingModule : IPurchasingModule
 {
-    private const string ApprovalType = "purchasing.purchase_order";
+    private const string ApprovalType = ApprovalTypes.PurchasingPurchaseOrder;
     private readonly IInventoryModule _inventory;
     private readonly IBillingModule _billing;
 
@@ -254,11 +254,16 @@ public sealed class PurchasingModule : IPurchasingModule
             CorrelationId = command.CorrelationId.Trim()
         };
         var approvals = new ApprovalService(new AuthorizationService(), new AuditService());
-        if (await approvals.RequiresApprovalAsync(
-                unitOfWork,
-                ApprovalType,
-                order.Total,
-                cancellationToken))
+        // DEC-026: approval rules are matched by the order currency. Absence of a
+        // rule preserves this module's existing opt-in approval semantics; only
+        // quote discounts are authorized to fail closed.
+        var evaluation = await approvals.EvaluateAsync(
+            unitOfWork,
+            ApprovalType,
+            order.Total,
+            currency,
+            cancellationToken);
+        if (evaluation == ApprovalEvaluation.Required)
         {
             order.Status = "pending_approval";
             order.ApprovalRequestId = await approvals.RequestAsync(
@@ -267,6 +272,7 @@ public sealed class PurchasingModule : IPurchasingModule
                 ApprovalType,
                 order.Id,
                 order.Total,
+                currency,
                 $"Purchase order {number}",
                 cancellationToken);
         }

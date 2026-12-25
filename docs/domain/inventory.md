@@ -134,12 +134,14 @@ disponible = existencia_física − reservado
 | INV-R-07 | El costo promedio se recalcula solo con entradas. |
 | INV-R-08 | El costo de salida se registra como snapshot. |
 | INV-R-09 | Una transferencia aplica salida y entrada en una sola transacción; el estado de tránsito es informativo y no representa un saldo físico. |
-| INV-R-10 | Un ajuste requiere motivo, permiso y aprobación si supera el umbral. |
+| INV-R-10 | Un ajuste requiere motivo, permiso y aprobación si supera el umbral configurado para su moneda. |
 | INV-R-11 | Un lote vencido no se vende si la política lo prohíbe. |
 | INV-R-12 | Un serial no puede estar en dos lugares a la vez. |
 | INV-R-13 | La UoM de compra puede diferir de la de inventario; la conversión es explícita. |
 | INV-R-14 | El stock negativo, si se permite, se regulariza con un ajuste documentado. |
 | INV-R-15 | Toda operación es idempotente por documento de origen. |
+
+La regla de aprobación de ajustes se configura centralmente en Administration por tipo y moneda; ver [approval-rule-administration.md](../architecture/approval-rule-administration.md).
 
 ## 12. Estados
 

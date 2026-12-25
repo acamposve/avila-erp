@@ -54,7 +54,7 @@ precio_facturado  ≈ precio_ordenado (tolerancia configurable, por % o monto)
 
 ## 6. Aprobaciones
 
-- Umbral por monto y tipo de compra.
+- Umbral por moneda, monto y tipo de compra. No se convierten importes entre monedas. La regla se configura centralmente en Administration ([approval-rule-administration.md](../architecture/approval-rule-administration.md)).
 - Aprobador distinto del solicitante cuando el monto lo exige.
 - La aprobación registra actor, fecha, decisión y motivo.
 - Una orden aprobada no se edita; los cambios se hacen con revisión y nueva aprobación.
