@@ -45,8 +45,9 @@ Implementación:
 
 - `ApprovalRule` y `ApprovalRequest` incorporan `currency`; la unicidad de la regla es `(tenant, type, currency)`.
 - `ApprovalService` evalúa por moneda y devuelve `NotRequired`, `Required` o `RuleMissing`; las llamadas de Sales, Purchasing e Inventory pasan la moneda del documento.
-- La configuración de la política de descuentos expone la moneda; `PUT /api/v1/sales/discount-policy` cambia de contrato y su idempotencia incluye moneda y umbral.
+- La configuración se centraliza en Administration (`GET/PUT /api/v1/administration/approval-rules`); la moneda y el tipo forman parte de la identidad y la idempotencia incluye tipo, moneda y umbral. Se retiró la ruta específica de Ventas para no duplicar la superficie administrativa.
 - La confirmación del pedido verifica que la solicitud corresponda al mismo tipo, importe y moneda que el descuento calculado por el servidor.
+- La moneda se valida contra el catálogo ISO 4217 central (fuente y actualización en [currency-catalog.md](currency-catalog.md)); no se acepta solo el formato de tres letras.
 - No se usan conversiones ni tipos de cambio.
 
 ### 2.3 Scopes de compañía: operación administrativa implementada
@@ -73,7 +74,7 @@ La operación pertenece a Administration por ruta y permiso; la implementación 
 
 Corrección habilitada:
 
-- se retiró `RequiredRole` de `ConfigureDiscountPolicyCommand`, `DiscountPolicyDto` y del request/response de la política de descuentos;
+- se retiró `RequiredRole` de la configuración pública de descuentos que existía entonces (hoy la configuración es central);
 - `ApprovalService.ConfigureRuleAsync` ya no acepta ni registra un rol requerido;
 - se mantiene la columna `platform.approval_rules.required_role` como dato legado para evitar una migración destructiva no autorizada; no se lee ni se expone;
 - la auditoría concluye que el campo es redundante y recomienda una migración posterior para eliminarlo, con autorización explícita del propietario; no se ejecutó ninguna migración destructiva. No se debe reutilizar el campo como segunda política de permisos.

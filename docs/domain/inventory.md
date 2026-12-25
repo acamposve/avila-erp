@@ -141,6 +141,8 @@ disponible = existencia_física − reservado
 | INV-R-14 | El stock negativo, si se permite, se regulariza con un ajuste documentado. |
 | INV-R-15 | Toda operación es idempotente por documento de origen. |
 
+La regla de aprobación de ajustes se configura centralmente en Administration por tipo y moneda; ver [approval-rule-administration.md](../architecture/approval-rule-administration.md).
+
 ## 12. Estados
 
 ```mermaid

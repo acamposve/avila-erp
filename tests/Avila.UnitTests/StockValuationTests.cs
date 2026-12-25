@@ -33,6 +33,7 @@ public sealed class StockValuationTests
         Assert.Throws<DomainException>(() => StockValuation.NormalizeUnitCost(-0.01m));
         Assert.Throws<DomainException>(() => StockValuation.NormalizeCurrency("US1"));
         Assert.Throws<DomainException>(() => StockValuation.NormalizeCurrency("USDX"));
+        Assert.Throws<DomainException>(() => StockValuation.NormalizeCurrency("ABC"));
         Assert.Equal("VES", StockValuation.NormalizeCurrency(" ves "));
     }
 

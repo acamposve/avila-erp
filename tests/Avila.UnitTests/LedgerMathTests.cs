@@ -22,5 +22,6 @@ public sealed class LedgerMathTests
     {
         Assert.Equal("VES", LedgerMath.NormalizeCurrency(" ves "));
         Assert.Throws<DomainException>(() => LedgerMath.NormalizeCurrency("US"));
+        Assert.Throws<DomainException>(() => LedgerMath.NormalizeCurrency("ABC"));
     }
 }

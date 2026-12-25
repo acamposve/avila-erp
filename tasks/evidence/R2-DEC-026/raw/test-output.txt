@@ -9,13 +9,13 @@ VSTest version 18.0.2 (x64)
 
 Starting test execution, please wait...
 Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
 Starting test execution, please wait...
 A total of 1 test files matched the specified pattern.
-A total of 1 test files matched the specified pattern.
-A total of 1 test files matched the specified pattern.
 
-Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 698 ms - Avila.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    33, Skipped:     0, Total:    33, Duration: 272 ms - Avila.UnitTests.dll (net10.0)
 
-Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 56 s - Avila.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 58 s - Avila.IntegrationTests.dll (net10.0)
 
-Passed!  - Failed:     0, Passed:   153, Skipped:     0, Total:   153, Duration: 2 m 39 s - Avila.ProductionTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   161, Skipped:     0, Total:   161, Duration: 2 m 43 s - Avila.ProductionTests.dll (net10.0)

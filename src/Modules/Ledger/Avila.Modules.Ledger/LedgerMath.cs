@@ -41,15 +41,5 @@ public static class LedgerMath
     }
 
     public static string NormalizeCurrency(string? currency)
-    {
-        var normalized = currency?.Trim().ToUpperInvariant();
-        if (normalized is null
-            || normalized.Length != 3
-            || normalized.Any(character => character is < 'A' or > 'Z'))
-        {
-            throw new DomainException("LEDGER_CURRENCY_INVALID");
-        }
-
-        return normalized;
-    }
+        => CurrencyCode.Normalize(currency, "LEDGER_CURRENCY_INVALID");
 }

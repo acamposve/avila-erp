@@ -220,10 +220,7 @@ public sealed class SalesPricingTests
 
         await using (var unit = await BeginAsync(tenant))
         {
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
-                owner);
+            await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "discount-policy");
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
                     new AuditService())
@@ -303,10 +300,7 @@ public sealed class SalesPricingTests
         var setup = await SetupAsync(tenant);
         await using (var unit = await BeginAsync(tenant))
         {
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
-                owner);
+            await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "discount-policy");
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
                     new AuditService())
@@ -359,10 +353,7 @@ public sealed class SalesPricingTests
         var setup = await SetupAsync(tenant);
         await using (var unit = await BeginAsync(tenant))
         {
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
-                owner);
+            await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "discount-policy");
             await unit.CommitAsync();
         }
 
@@ -389,14 +380,8 @@ public sealed class SalesPricingTests
 
         await using (var unit = await BeginAsync(tenant))
         {
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-ves", "policy-ves"),
-                owner);
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("USD", 50m, "policy-usd", "policy-usd"),
-                owner);
+            await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "policy-ves");
+            await ConfigureDiscountRuleAsync(unit, owner, "USD", 50m, "policy-usd");
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
                     new AuditService())
@@ -498,10 +483,7 @@ public sealed class SalesPricingTests
 
         await using (var unit = await BeginAsync(tenant))
         {
-            await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-ves-only", "policy-ves-only"),
-                owner);
+            await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "policy-ves-only");
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
                     new AuditService())
@@ -534,24 +516,18 @@ public sealed class SalesPricingTests
         var tenant = Guid.NewGuid();
         var owner = Owner(tenant);
         var setup = await SetupAsync(tenant);
-        DiscountPolicyDto first;
-        DiscountPolicyDto replay;
+        ApprovalRuleDto first;
+        ApprovalRuleDto replay;
 
         await using (var unit = await BeginAsync(tenant))
         {
-            first = await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-idempotent", "policy-idempotent"),
-                owner);
+            first = await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "policy-idempotent");
             await unit.CommitAsync();
         }
 
         await using (var unit = await BeginAsync(tenant))
         {
-            replay = await setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-idempotent", "policy-idempotent"),
-                owner);
+            replay = await ConfigureDiscountRuleAsync(unit, owner, "VES", 10m, "policy-idempotent");
         }
 
         Assert.Equal(first, replay);
@@ -559,15 +535,29 @@ public sealed class SalesPricingTests
 
         await using (var unit = await BeginAsync(tenant))
         {
-            await Assert.ThrowsAsync<IdempotencyConflictException>(() => setup.Sales.ConfigureDiscountPolicyAsync(
-                unit,
-                new ConfigureDiscountPolicyCommand("USD", 10m, "policy-idempotent", "policy-idempotent"),
-                owner));
+            await Assert.ThrowsAsync<IdempotencyConflictException>(
+                () => ConfigureDiscountRuleAsync(unit, owner, "USD", 10m, "policy-idempotent"));
             await unit.RollbackAsync();
         }
 
         Assert.Equal(1, await CountApprovalRulesAsync(tenant, SalesApprovalTypes.QuoteDiscount));
     }
+
+    private static Task<ApprovalRuleDto> ConfigureDiscountRuleAsync(
+        IUnitOfWork unit,
+        SessionPrincipal actor,
+        string currency,
+        decimal threshold,
+        string key)
+        => new ApprovalRuleAdministrationService(new AuthorizationService(), new AuditService())
+            .ConfigureRuleAsync(
+                unit,
+                actor,
+                SalesApprovalTypes.QuoteDiscount,
+                currency,
+                threshold,
+                key,
+                key);
 
     private async Task<SalesSetup> SetupAsync(Guid tenant)
     {

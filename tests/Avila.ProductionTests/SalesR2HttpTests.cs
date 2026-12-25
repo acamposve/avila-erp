@@ -319,16 +319,18 @@ public sealed class SalesR2HttpTests
 
         using (var policy = Request(
                    HttpMethod.Put,
-                   "/api/v1/sales/discount-policy",
-                   new { currency = "VES", thresholdAmount = 10m },
+                   "/api/v1/administration/approval-rules/sales.quote.discount/VES",
+                   new { thresholdAmount = 10m },
                    ownerToken))
         {
             policy.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
             using var response = await client.SendAsync(policy);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal("sales.quote.discount", json.RootElement.GetProperty("type").GetString());
             Assert.Equal("VES", json.RootElement.GetProperty("currency").GetString());
             Assert.Equal(10m, json.RootElement.GetProperty("thresholdAmount").GetDecimal());
+            Assert.True(json.RootElement.GetProperty("isActive").GetBoolean());
             Assert.False(json.RootElement.TryGetProperty("requiredRole", out _));
         }
 

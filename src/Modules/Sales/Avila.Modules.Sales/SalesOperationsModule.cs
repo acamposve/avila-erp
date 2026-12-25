@@ -1047,54 +1047,6 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
         return assignment is null ? null : ToCustomerPriceListDto(assignment);
     }
 
-    public async Task<DiscountPolicyDto> ConfigureDiscountPolicyAsync(
-        IUnitOfWork unitOfWork,
-        ConfigureDiscountPolicyCommand command,
-        SessionPrincipal actor,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(command.IdempotencyKey)
-            || string.IsNullOrWhiteSpace(command.CorrelationId))
-        {
-            throw new DomainException("SALES_DISCOUNT_POLICY_INVALID");
-        }
-
-        var currency = SalesMath.NormalizeCurrency(command.Currency);
-        if (command.ThresholdAmount < 0m)
-        {
-            throw new DomainException("SALES_DISCOUNT_POLICY_INVALID");
-        }
-
-        var threshold = Money.Round(command.ThresholdAmount, SalesMath.MoneyScale);
-        await new AuthorizationService().EnsureAllowedAsync(
-            unitOfWork,
-            actor,
-            Permissions.AdministrationApprovalManage,
-            correlationId: command.CorrelationId,
-            cancellationToken: cancellationToken);
-        var lease = await IdempotencyService.BeginAsync(
-            unitOfWork,
-            command.IdempotencyKey,
-            "sales.discount_policy.configure",
-            IdempotencyService.HashRequest(new { currency, threshold }),
-            cancellationToken);
-        if (lease.IsReplay)
-        {
-            return IdempotencyService.DeserializeReplay<DiscountPolicyDto>(lease);
-        }
-
-        await new ApprovalService(new AuthorizationService(), new AuditService()).ConfigureRuleAsync(
-            unitOfWork,
-            actor,
-            SalesApprovalTypes.QuoteDiscount,
-            currency,
-            threshold,
-            cancellationToken);
-        var dto = new DiscountPolicyDto(SalesApprovalTypes.QuoteDiscount, currency, threshold);
-        await IdempotencyService.CompleteAsync(unitOfWork, lease, dto, 200, cancellationToken);
-        return dto;
-    }
-
     public async Task<SalesQuoteDto> DecideDiscountApprovalAsync(
         IUnitOfWork unitOfWork,
         DecideDiscountApprovalCommand command,

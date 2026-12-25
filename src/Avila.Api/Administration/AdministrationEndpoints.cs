@@ -1,5 +1,6 @@
 using Avila.Modules.Administration;
 using Avila.Modules.Administration.Contracts;
+using Avila.Platform.Approvals;
 using Avila.Platform.Authorization;
 using Avila.Platform.Exporting;
 using Avila.Platform.Idempotency;
@@ -42,6 +43,8 @@ public sealed record CreatePartyRequest(
     bool IsCustomer,
     bool IsSupplier);
 
+public sealed record ConfigureApprovalRuleRequest(decimal ThresholdAmount);
+
 public static class AdministrationEndpoints
 {
     public static IEndpointRouteBuilder MapAdministrationEndpoints(this IEndpointRouteBuilder app)
@@ -53,6 +56,8 @@ public static class AdministrationEndpoints
         app.MapPost("/api/v1/administration/parties", CreatePartyAsync);
         app.MapPut("/api/v1/administration/users/{userId:guid}/company-scopes/{companyId:guid}", AssignCompanyScopeAsync);
         app.MapGet("/api/v1/administration/users/{userId:guid}/company-scopes", GetCompanyScopesAsync);
+        app.MapGet("/api/v1/administration/approval-rules", GetApprovalRulesAsync);
+        app.MapPut("/api/v1/administration/approval-rules/{type}/{currency}", ConfigureApprovalRuleAsync);
         return app;
     }
 
@@ -426,6 +431,95 @@ public static class AdministrationEndpoints
                 UnitOfWork(context),
                 Principal(context),
                 userId,
+                context.TraceIdentifier,
+                cancellationToken);
+            return Results.Ok(dto);
+        }
+        catch (AuthorizationException)
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+        catch (DomainException exception)
+        {
+            return Results.BadRequest(new { error = "VALIDATION", message = exception.Message });
+        }
+    }
+
+    private static async Task<IResult> ConfigureApprovalRuleAsync(
+        string type,
+        string currency,
+        ConfigureApprovalRuleRequest request,
+        HttpContext context,
+        AuthorizationService authorization,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyKey = IdempotencyKey(context);
+        if (idempotencyKey is null)
+        {
+            return Results.BadRequest(new { error = "IDEMPOTENCY_KEY_REQUIRED" });
+        }
+
+        if (!await AuthorizeAsync(
+                context, authorization, Permissions.AdministrationApprovalManage, cancellationToken))
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        try
+        {
+            var service = new ApprovalRuleAdministrationService(
+                authorization,
+                new AuditService());
+            var dto = await service.ConfigureRuleAsync(
+                UnitOfWork(context),
+                Principal(context),
+                type,
+                currency,
+                request.ThresholdAmount,
+                idempotencyKey,
+                context.TraceIdentifier,
+                cancellationToken);
+            return Results.Ok(dto);
+        }
+        catch (IdempotencyConflictException exception)
+        {
+            return Results.Conflict(new { error = exception.Code, message = exception.Message });
+        }
+        catch (AuthorizationException)
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+        catch (DomainException exception)
+        {
+            return Results.BadRequest(new { error = "VALIDATION", message = exception.Message });
+        }
+        catch (DbUpdateException)
+        {
+            return Results.Conflict(new { error = "CONFLICT" });
+        }
+    }
+
+    private static async Task<IResult> GetApprovalRulesAsync(
+        string? type,
+        HttpContext context,
+        AuthorizationService authorization,
+        CancellationToken cancellationToken)
+    {
+        if (!await AuthorizeAsync(
+                context, authorization, Permissions.AdministrationApprovalManage, cancellationToken))
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        try
+        {
+            var service = new ApprovalRuleAdministrationService(
+                authorization,
+                new AuditService());
+            var dto = await service.GetRulesAsync(
+                UnitOfWork(context),
+                Principal(context),
+                type,
                 context.TraceIdentifier,
                 cancellationToken);
             return Results.Ok(dto);

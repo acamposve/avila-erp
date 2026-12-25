@@ -13,11 +13,11 @@ SET is_active = FALSE
 WHERE currency IS NULL;
 
 COMMENT ON COLUMN platform.approval_rules.currency IS
-    'ISO 4217 currency of the threshold. NULL marks a legacy rule pending configuration; it cannot be active and is ignored.';
+    'ISO 4217 currency of the threshold; the application validates membership against the central catalog. NULL marks a legacy rule pending configuration; it cannot be active and is ignored.';
 COMMENT ON COLUMN platform.approval_rules.required_role IS
     'Legacy field with no authorization effect. Approval decisions are authorized by administration.approval.manage.';
 COMMENT ON COLUMN platform.approval_requests.currency IS
-    'ISO 4217 currency of the requested amount. NULL marks a legacy request that cannot satisfy a currency-aware approval check.';
+    'ISO 4217 currency of the requested amount; the application validates membership against the central catalog. NULL marks a legacy request that cannot satisfy a currency-aware approval check.';
 COMMENT ON TABLE platform.approval_rules IS
     'Tenant-wide approval rule by type, currency and amount; rules without currency are pending configuration.';
 COMMENT ON TABLE platform.approval_requests IS

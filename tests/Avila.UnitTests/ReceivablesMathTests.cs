@@ -15,6 +15,7 @@ public sealed class ReceivablesMathTests
         Assert.Throws<DomainException>(() => ReceivablesMath.NormalizeCollectionAmount(0m));
         Assert.Throws<DomainException>(() => ReceivablesMath.NormalizeAllocationAmount(-1m));
         Assert.Equal("VES", ReceivablesMath.NormalizeCurrency(" ves "));
+        Assert.Throws<DomainException>(() => ReceivablesMath.NormalizeCurrency("ABC"));
     }
 
     [Fact]

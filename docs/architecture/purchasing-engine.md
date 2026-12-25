@@ -11,7 +11,7 @@ Purchasing posee proveedores, órdenes de compra, recepciones de mercancía (GRN
 
 1. Crear proveedor.
 2. Crear orden de compra con líneas, UoM de compra, impuestos seleccionados y snapshot fiscal.
-3. Aprobar o rechazar la orden mediante `ApprovalService` cuando el umbral configurado para la moneda de la orden lo requiera; no se usa conversión FX.
+3. Aprobar o rechazar la orden mediante `ApprovalService` cuando el umbral configurado para la moneda de la orden lo requiera; no se usa conversión FX. La regla se configura en la vía central de Administration ([approval-rule-administration.md](approval-rule-administration.md)).
 4. Postear una recepción total o parcial:
    - bloquea la orden para serializar recepciones;
    - valida que no se exceda la cantidad ordenada;

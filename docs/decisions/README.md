@@ -1,6 +1,6 @@
 # Decisiones de arquitectura y decisiones abiertas
 
-**Versión:** 1.5 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
+**Versión:** 1.6 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
 
 ## 1. Architecture Decision Records (ADR)
 
@@ -97,7 +97,7 @@ Estas resoluciones se conservan como histórico. El baseline vigente es el de 2.
 
 | ID | Resolución registrada | Dueño | Evidencia / pendiente |
 |---|---|---|---|
-| `DEC-026` | **Umbrales de aprobación por moneda:** identidad `(tenant, type, currency)`, alcance tenant-wide, sin conversión FX y sin segmentación por compañía. La ausencia de regla para una moneda bloquea los descuentos que requieran evaluación; las cotizaciones sin descuento no se bloquean. Las reglas existentes quedan pendientes con `currency IS NULL` e inactivas; no se asigna una moneda por defecto. | Producto + Arquitectura | [DEC-026](DEC-026-approval-currency-thresholds.md); implementación y pruebas en la rama de DEC-026; `required_role` no se elimina |
+| `DEC-026` | **Umbrales de aprobación por moneda:** identidad `(tenant, type, currency)`, alcance tenant-wide, sin conversión FX y sin segmentación por compañía. La ausencia de regla para una moneda bloquea los descuentos que requieran evaluación; las cotizaciones sin descuento no se bloquean. Las reglas existentes quedan pendientes con `currency IS NULL` e inactivas; no se asigna una moneda por defecto. La configuración es central en Administration y la moneda se valida contra el catálogo ISO 4217 central. | Producto + Arquitectura | [DEC-026](DEC-026-approval-currency-thresholds.md); implementación y pruebas en la rama de DEC-026; `required_role` no se elimina |
 
 ## 3. Reglas para decisiones abiertas
 

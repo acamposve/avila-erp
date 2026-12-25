@@ -89,7 +89,7 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, requester, "purchase", "USD", 1000m);
+            await service.ConfigureRuleAsync(unitOfWork, requester, ApprovalTypes.PurchasingPurchaseOrder, "USD", 1000m);
             await unitOfWork.CommitAsync();
         }
 
@@ -97,13 +97,13 @@ public sealed class ConfigurationApprovalTests
         {
             await Assert.ThrowsAsync<ApprovalRequiredException>(() => service.EnsureApprovedAsync(
                 unitOfWork,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 Guid.NewGuid(),
                 1500m,
                 "USD"));
             await Assert.ThrowsAsync<ApprovalRequiredException>(() => service.EnsureApprovedAsync(
                 unitOfWork,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 Guid.NewGuid(),
                 1500m,
                 "USD"));
@@ -115,7 +115,7 @@ public sealed class ConfigurationApprovalTests
             requestId = await service.RequestAsync(
                 unitOfWork,
                 requester,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 entityId,
                 1500m,
                 "USD",
@@ -142,7 +142,7 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.EnsureApprovedAsync(unitOfWork, "purchase", entityId, 1500m, "USD");
+            await service.EnsureApprovedAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, entityId, 1500m, "USD");
         }
 
         await using (var unitOfWork = await BeginAsync(tenant))
@@ -197,8 +197,8 @@ public sealed class ConfigurationApprovalTests
         await using var unitOfWork = await BeginAsync(tenant);
         Assert.Equal(
             ApprovalEvaluation.RuleMissing,
-            await service.EvaluateAsync(unitOfWork, "purchase", 500m, "USD"));
-        await service.EnsureApprovedAsync(unitOfWork, "purchase", Guid.NewGuid(), 500m, "USD");
+            await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 500m, "USD"));
+        await service.EnsureApprovedAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, Guid.NewGuid(), 500m, "USD");
     }
 
     [Fact]
@@ -212,14 +212,14 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "VES", 1000m);
-            await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "USD", 100m);
+            await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 1000m);
+            await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "USD", 100m);
             await unitOfWork.CommitAsync();
         }
 
         await using (var unitOfWork = await BeginAsync(otherTenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, otherOwner, "purchase", "VES", 50m);
+            await service.ConfigureRuleAsync(unitOfWork, otherOwner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 50m);
             await unitOfWork.CommitAsync();
         }
 
@@ -227,33 +227,33 @@ public sealed class ConfigurationApprovalTests
         {
             Assert.Equal(
                 ApprovalEvaluation.NotRequired,
-                await service.EvaluateAsync(unitOfWork, "purchase", 999.99m, "VES"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 999.99m, "VES"));
             Assert.Equal(
                 ApprovalEvaluation.Required,
-                await service.EvaluateAsync(unitOfWork, "purchase", 1000m, "VES"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 1000m, "VES"));
             Assert.Equal(
                 ApprovalEvaluation.NotRequired,
-                await service.EvaluateAsync(unitOfWork, "purchase", 99.99m, "USD"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 99.99m, "USD"));
             Assert.Equal(
                 ApprovalEvaluation.Required,
-                await service.EvaluateAsync(unitOfWork, "purchase", 100m, "USD"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 100m, "USD"));
             Assert.Equal(
                 ApprovalEvaluation.RuleMissing,
-                await service.EvaluateAsync(unitOfWork, "purchase", 100m, "EUR"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 100m, "EUR"));
         }
 
         await using (var unitOfWork = await BeginAsync(otherTenant))
         {
             Assert.Equal(
                 ApprovalEvaluation.Required,
-                await service.EvaluateAsync(unitOfWork, "purchase", 200m, "VES"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 200m, "VES"));
         }
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
             Assert.Equal(
                 ApprovalEvaluation.NotRequired,
-                await service.EvaluateAsync(unitOfWork, "purchase", 200m, "VES"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 200m, "VES"));
         }
     }
 
@@ -274,7 +274,7 @@ public sealed class ConfigurationApprovalTests
             {
                 Id = legacyId,
                 TenantId = tenant,
-                Type = "purchase",
+                Type = ApprovalTypes.PurchasingPurchaseOrder,
                 Currency = null,
                 ThresholdAmount = 1m,
                 IsActive = false
@@ -285,7 +285,7 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "VES", 500m);
+            await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 500m);
             await unitOfWork.CommitAsync();
         }
 
@@ -293,10 +293,10 @@ public sealed class ConfigurationApprovalTests
         {
             Assert.Equal(
                 ApprovalEvaluation.RuleMissing,
-                await service.EvaluateAsync(unitOfWork, "purchase", 600m, "USD"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 600m, "USD"));
             Assert.Equal(
                 ApprovalEvaluation.Required,
-                await service.EvaluateAsync(unitOfWork, "purchase", 500m, "VES"));
+                await service.EvaluateAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, 500m, "VES"));
 
             await using var context = new PlatformDbContext(
                 unitOfWork.OptionsFor<PlatformDbContext>("platform"));
@@ -305,10 +305,10 @@ public sealed class ConfigurationApprovalTests
             Assert.Null(legacy.Currency);
             Assert.False(legacy.IsActive);
             var configured = await context.ApprovalRules.SingleAsync(
-                x => x.Type == "purchase" && x.Currency == "VES");
+                x => x.Type == ApprovalTypes.PurchasingPurchaseOrder && x.Currency == "VES");
             Assert.Equal(500m, configured.ThresholdAmount);
             Assert.True(configured.IsActive);
-            Assert.Equal(2, await context.ApprovalRules.CountAsync(x => x.Type == "purchase"));
+            Assert.Equal(2, await context.ApprovalRules.CountAsync(x => x.Type == ApprovalTypes.PurchasingPurchaseOrder));
         }
     }
 
@@ -325,7 +325,7 @@ public sealed class ConfigurationApprovalTests
         {
             Id = Guid.NewGuid(),
             TenantId = tenant,
-            Type = "purchase",
+            Type = ApprovalTypes.PurchasingPurchaseOrder,
             Currency = null,
             ThresholdAmount = 10m,
             IsActive = true
@@ -343,7 +343,7 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "VES", 100m);
+            await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 100m);
             await unitOfWork.CommitAsync();
         }
 
@@ -356,7 +356,7 @@ public sealed class ConfigurationApprovalTests
             {
                 Id = Guid.NewGuid(),
                 TenantId = tenant,
-                Type = "purchase",
+                Type = ApprovalTypes.PurchasingPurchaseOrder,
                 Currency = "VES",
                 ThresholdAmount = 200m,
                 IsActive = true
@@ -377,13 +377,13 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            first = await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "VES", 100m);
+            first = await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 100m);
             await unitOfWork.CommitAsync();
         }
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            second = await service.ConfigureRuleAsync(unitOfWork, owner, "purchase", "VES", 200m);
+            second = await service.ConfigureRuleAsync(unitOfWork, owner, ApprovalTypes.PurchasingPurchaseOrder, "VES", 200m);
             await unitOfWork.CommitAsync();
         }
 
@@ -393,7 +393,7 @@ public sealed class ConfigurationApprovalTests
             await using var context = new PlatformDbContext(
                 unitOfWork.OptionsFor<PlatformDbContext>("platform"));
             unitOfWork.Enlist(context);
-            var rule = await context.ApprovalRules.SingleAsync(x => x.Type == "purchase");
+            var rule = await context.ApprovalRules.SingleAsync(x => x.Type == ApprovalTypes.PurchasingPurchaseOrder);
             Assert.Equal("VES", rule.Currency);
             Assert.Equal(200m, rule.ThresholdAmount);
         }
@@ -410,8 +410,8 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.ConfigureRuleAsync(unitOfWork, requester, "purchase", "USD", 1000m);
-            await service.ConfigureRuleAsync(unitOfWork, requester, "purchase", "VES", 1000m);
+            await service.ConfigureRuleAsync(unitOfWork, requester, ApprovalTypes.PurchasingPurchaseOrder, "USD", 1000m);
+            await service.ConfigureRuleAsync(unitOfWork, requester, ApprovalTypes.PurchasingPurchaseOrder, "VES", 1000m);
             await unitOfWork.CommitAsync();
         }
 
@@ -421,7 +421,7 @@ public sealed class ConfigurationApprovalTests
             requestId = await service.RequestAsync(
                 unitOfWork,
                 requester,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 entityId,
                 1500m,
                 "USD",
@@ -437,26 +437,64 @@ public sealed class ConfigurationApprovalTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await service.EnsureApprovedAsync(unitOfWork, "purchase", entityId, 1500m, "USD");
+            await service.EnsureApprovedAsync(unitOfWork, ApprovalTypes.PurchasingPurchaseOrder, entityId, 1500m, "USD");
             await Assert.ThrowsAsync<ApprovalRequiredException>(() => service.EnsureApprovedAsync(
                 unitOfWork,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 entityId,
                 1500m,
                 "VES"));
             await service.EnsureRequestApprovedAsync(
                 unitOfWork,
                 requestId,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 1500m,
                 "USD");
             await Assert.ThrowsAsync<Avila.SharedKernel.DomainException>(() => service.EnsureRequestApprovedAsync(
                 unitOfWork,
                 requestId,
-                "purchase",
+                ApprovalTypes.PurchasingPurchaseOrder,
                 1500m,
                 "VES"));
         }
+    }
+
+
+    [Fact]
+    public async Task Rule_configuration_rejects_unknown_type_currency_and_threshold()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = new SessionPrincipal(Guid.NewGuid(), tenant, "owner@example.test", "owner");
+        var service = Approvals();
+
+        await using var unitOfWork = await BeginAsync(tenant);
+        var typeException = await Assert.ThrowsAsync<Avila.SharedKernel.DomainException>(
+            () => service.ConfigureRuleAsync(
+                unitOfWork,
+                owner,
+                "unknown.type",
+                "VES",
+                10m));
+        Assert.Equal("APPROVAL_TYPE_INVALID", typeException.Message);
+
+        var currencyException = await Assert.ThrowsAsync<Avila.SharedKernel.DomainException>(
+            () => service.ConfigureRuleAsync(
+                unitOfWork,
+                owner,
+                ApprovalTypes.PurchasingPurchaseOrder,
+                "ABC",
+                10m));
+        Assert.Equal("APPROVAL_CURRENCY_INVALID", currencyException.Message);
+
+        var thresholdException = await Assert.ThrowsAsync<Avila.SharedKernel.DomainException>(
+            () => service.ConfigureRuleAsync(
+                unitOfWork,
+                owner,
+                ApprovalTypes.PurchasingPurchaseOrder,
+                "VES",
+                -1m));
+        Assert.Equal("APPROVAL_THRESHOLD_INVALID", thresholdException.Message);
+        await unitOfWork.RollbackAsync();
     }
 
     private ConfigurationService Configuration()

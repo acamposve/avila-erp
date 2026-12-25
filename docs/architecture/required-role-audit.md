@@ -15,12 +15,12 @@
 - El campo solo aparece en el modelo y el mapeo de persistencia: `ApprovalRule.RequiredRole` y `PlatformDbContext` (`src/Avila.Platform/Persistence/PlatformDbContext.cs`).
 - No existe ninguna consulta, escritura, condición, proyección ni comparación que lea `RequiredRole` para autorizar una solicitud, aprobar, rechazar, evaluar un umbral o configurar una regla.
 - `ApprovalService.DecideAsync` autoriza con `Permissions.AdministrationApprovalManage` y rechaza la autoaprobación. `ConfigureRuleAsync` usa el mismo permiso y ya no acepta un rol requerido. `RequestAsync` registra la solicitud; los módulos que lo invocan aplican sus propios permisos de comando.
-- El histórico confirma el origen: el campo se guardaba y auditaba desde T-010 (`3a45710`), pero nunca participó en una decisión. En la revisión post-T-017 (`88fc6ce`) se retiró de `ConfigureDiscountPolicyCommand`, `DiscountPolicyDto` y de la configuración de reglas.
+- El histórico confirma el origen: el campo se guardaba y auditaba desde T-010 (`3a45710`), pero nunca participó en una decisión. En la revisión post-T-017 (`88fc6ce`) se retiró de la configuración pública de descuentos y de la configuración de reglas.
 - La entidad conserva el valor por defecto `"owner"`, por lo que las inserciones nuevas siguen escribiendo ese valor en una columna `NOT NULL`; ese dato no se lee para autorizar.
 
 ### Contrato y consumidores
 
-- No existe un endpoint de solicitudes de aprobación ni un DTO público de reglas que exponga el campo. El único endpoint de política de descuentos ya no lo acepta ni lo devuelve (PR #49).
+- No existe un endpoint de solicitudes de aprobación. La superficie pública de reglas (`GET/PUT /api/v1/administration/approval-rules`) usa `ApprovalRuleDto`, que no expone `required_role`; la configuración tampoco lo acepta.
 - No hay consumidores en módulos, `Contracts`, pruebas, scripts ni configuración del repositorio. Los únicos usos técnicos son la entidad, el mapeo, las migraciones históricas y los snapshots generados por EF.
 - No se puede descartar un consumidor externo que acceda directamente a la base de datos; no hay evidencia en el repositorio de uno. Antes de una eliminación definitiva debe confirmarse con el responsable de operaciones y con una revisión de consumidores SQL/reportes.
 

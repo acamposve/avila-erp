@@ -16,7 +16,7 @@ namespace Avila.Modules.Purchasing;
 
 public sealed class PurchasingModule : IPurchasingModule
 {
-    private const string ApprovalType = "purchasing.purchase_order";
+    private const string ApprovalType = ApprovalTypes.PurchasingPurchaseOrder;
     private readonly IInventoryModule _inventory;
     private readonly IBillingModule _billing;
 

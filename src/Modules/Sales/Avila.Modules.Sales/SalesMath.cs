@@ -52,17 +52,7 @@ public static class SalesMath
     }
 
     public static string NormalizeCurrency(string? currency)
-    {
-        var normalized = currency?.Trim().ToUpperInvariant();
-        if (normalized is null
-            || normalized.Length != 3
-            || normalized.Any(character => character is < 'A' or > 'Z'))
-        {
-            throw new DomainException("SALES_CURRENCY_INVALID");
-        }
-
-        return normalized;
-    }
+        => CurrencyCode.Normalize(currency, "SALES_CURRENCY_INVALID");
 
     public static void EnsureCreditLimit(decimal exposure, decimal orderTotal, decimal creditLimit)
     {

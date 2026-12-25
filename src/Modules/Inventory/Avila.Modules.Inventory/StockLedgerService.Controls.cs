@@ -12,7 +12,7 @@ namespace Avila.Modules.Inventory;
 
 internal sealed partial class StockLedgerService
 {
-    private const string AdjustmentApprovalType = "inventory.adjustment";
+    private const string AdjustmentApprovalType = ApprovalTypes.InventoryAdjustment;
 
     public async Task<StockTransferDto> TransferStockAsync(
         IUnitOfWork unitOfWork,
