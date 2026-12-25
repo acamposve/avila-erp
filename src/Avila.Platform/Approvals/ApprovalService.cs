@@ -52,7 +52,6 @@ public sealed class ApprovalService
         SessionPrincipal actor,
         string type,
         decimal thresholdAmount,
-        string requiredRole = "owner",
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(type) || thresholdAmount < 0)
@@ -80,15 +79,13 @@ public sealed class ApprovalService
                 Id = Guid.NewGuid(),
                 TenantId = unitOfWork.TenantId,
                 Type = type,
-                ThresholdAmount = thresholdAmount,
-                RequiredRole = requiredRole
+                ThresholdAmount = thresholdAmount
             };
             context.ApprovalRules.Add(rule);
         }
         else
         {
             rule.ThresholdAmount = thresholdAmount;
-            rule.RequiredRole = requiredRole;
             rule.IsActive = true;
         }
 
@@ -101,7 +98,7 @@ public sealed class ApprovalService
             "approval_rule",
             rule.Id,
             before: null,
-            after: new { rule.Type, rule.ThresholdAmount, rule.RequiredRole },
+            after: new { rule.Type, rule.ThresholdAmount },
             correlationId: rule.Id.ToString("N"),
             cancellationToken);
 

@@ -1,6 +1,6 @@
 # Decisiones de arquitectura y decisiones abiertas
 
-**Versión:** 1.3 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
+**Versión:** 1.4 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
 
 ## 1. Architecture Decision Records (ADR)
 
@@ -57,6 +57,7 @@ Una decisión abierta bloquea el trabajo que depende de ella. Mientras no se res
 | DEC-023 | Alcance de R2-12 y planificación del cierre R2 | R2-12 mezcla requisitos R2 y R3; T-020/T-021 no tienen hito; la autorización de R2-12A no se infiere de DEC-024 | Split R2-12A/B + R2-14/R2-15 / mantener plan / mover integración a R3 | Split y añadir hitos; autorización explícita de alcance; R2-13 depende de T-020/T-021 verificados | @acamposve + Producto | Autorización de alcance R2-12A/B y plan R2; no es dependencia técnica | **Propuesta — pendiente de aprobación** |
 | DEC-024 | Autoridad de la moneda funcional por empresa | Dominio y ADR-010 la asignan a `Company`; la implementación solo existe en `accounting.company_settings` (Ledger) | Administration dueña / Ledger dueña / duplicar | Administration dueña con contrato de lectura; migrar el dato existente; no duplicar | Arquitectura + Contabilidad | R2-12A / R3 | **Propuesta — pendiente de decisión** |
 | DEC-025 | Frontera y dueño de caja/tesorería para T-020 | Arquitectura y dominio asignan caja y CxC/CxP a `TES`; plan R2 y código ubican CxC en Billing y CxP en Purchasing; no hay módulo TES | Módulo Treasury para caja / extender Billing-Purchasing / mover CxC-CxP a Treasury | Módulo Treasury para caja y medios, con ADR de frontera; mantener CxC/CxP en Billing/Purchasing en R2 | Arquitectura + Producto | T-020 / R2-14 | **Propuesta — pendiente de decisión** |
+| DEC-026 | Modelo de umbrales de aprobación por moneda | `ApprovalRule` compara `ThresholdAmount` sin moneda; una cotización en VES y una en USD comparten el mismo umbral numérico | Umbral independiente por moneda (tenant-wide) / umbral por moneda y compañía / umbral único con conversión FX | Umbral independiente por moneda, sin conversión y sin segmentación por compañía en la primera iteración; definir transición de reglas sin moneda y monedas sin regla | Producto + Arquitectura | T-017, compras, inventario y operación multimoneda | **Propuesta — pendiente de decisión** |
 
 ### 2.1 Resoluciones del 2026-11-08
 
@@ -108,6 +109,6 @@ Estas resoluciones se conservan como histórico. El baseline vigente es el de 2.
 - `DEC-010`, `DEC-013`, `DEC-017` bloquean R4.
 - `DEC-011`, `DEC-014` bloquean R5.
 - `DEC-015`, `DEC-016` bloquean R6 y la publicación.
-- `ADR-014`, `ADR-015` y `DEC-022`…`DEC-025` son **propuestas** del 2026-12-25, no decisiones aprobadas. Afectan a R2-12B (ADR-014/ADR-015), FX (DEC-022), cambios del plan y autorización de alcance (DEC-023), moneda funcional/R2-12A (DEC-024) y T-020 (DEC-025). DEC-023 no es una dependencia técnica de R2-12A/B, pero es la vía propuesta para autorizar el split y formalizarlo en el plan; resolver DEC-024 no autoriza el inicio de R2-12A. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md), la [verificación técnica](../architecture/r2-12-dispatcher-feasibility.md) y la [revisión documental](../documentation-review.md).
+- `ADR-014`, `ADR-015` y `DEC-022`…`DEC-026` son **propuestas**, no decisiones aprobadas. Afectan a R2-12B (ADR-014/ADR-015), FX (DEC-022), cambios del plan y autorización de alcance (DEC-023), moneda funcional/R2-12A (DEC-024), T-020 (DEC-025) y umbrales de aprobación por moneda (DEC-026). DEC-023 no es una dependencia técnica de R2-12A/B, pero es la vía propuesta para autorizar el split y formalizarlo en el plan; resolver DEC-024 no autoriza el inicio de R2-12A. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md), la [verificación técnica](../architecture/r2-12-dispatcher-feasibility.md), la [revisión post-T-017](../architecture/t-017-post-review.md) y la [revisión documental](../documentation-review.md).
 
 Ver el detalle de impacto en [roadmap.md §11](../product/roadmap.md#11-decisiones-que-condicionan-el-roadmap).

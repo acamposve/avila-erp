@@ -1,0 +1,6 @@
+Command: dotnet build Avila.slnx --configuration Release --no-restore -v quiet
+Result:
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:01:08.64

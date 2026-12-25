@@ -221,13 +221,18 @@ public sealed class SalesPricingTests
         {
             await setup.Sales.ConfigureDiscountPolicyAsync(
                 unit,
-                new ConfigureDiscountPolicyCommand(10m, "owner", "discount-policy", "discount-policy"),
+                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
                 owner);
-            await new AuthorizationService().AssignScopeAsync(
-                unit,
-                owner,
-                member.UserId,
-                AccessScopeRef.Company(setup.CompanyId));
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unit,
+                    owner,
+                    member.UserId,
+                    setup.CompanyId,
+                    "member-company-scope",
+                    "member-company-scope");
             await unit.CommitAsync();
         }
 
@@ -289,6 +294,63 @@ public sealed class SalesPricingTests
     }
 
     [Fact]
+    public async Task Rejected_discount_approval_still_blocks_confirmation()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = Owner(tenant);
+        var member = new SessionPrincipal(Guid.NewGuid(), tenant, "rejected@example.test", "member");
+        var setup = await SetupAsync(tenant);
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
+                owner);
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unit,
+                    owner,
+                    member.UserId,
+                    setup.CompanyId,
+                    "rejected-member-scope",
+                    "rejected-member-scope");
+            await unit.CommitAsync();
+        }
+
+        SalesQuoteDto quote;
+        await using (var unit = await BeginAsync(tenant))
+        {
+            quote = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 20m, "rejected-quote"),
+                member);
+            await unit.CommitAsync();
+        }
+
+        Assert.NotNull(quote.DiscountApprovalRequestId);
+        await using (var unit = await BeginAsync(tenant))
+        {
+            var rejected = await setup.Sales.DecideDiscountApprovalAsync(
+                unit,
+                new DecideDiscountApprovalCommand(quote.Id, false, "Manager rejected", "reject", "reject"),
+                owner);
+            Assert.Equal("rejected", rejected.DiscountApprovalStatus);
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await Assert.ThrowsAsync<ApprovalRequiredException>(() => setup.Sales.ConfirmOrderAsync(
+                unit,
+                new ConfirmSalesOrderCommand(quote.Id, OrderDate, "rejected-confirm", "rejected-confirm"),
+                owner));
+            await unit.RollbackAsync();
+        }
+    }
+
+    [Fact]
     public async Task Owner_with_approval_permission_can_apply_discount_without_request()
     {
         var tenant = Guid.NewGuid();
@@ -298,7 +360,7 @@ public sealed class SalesPricingTests
         {
             await setup.Sales.ConfigureDiscountPolicyAsync(
                 unit,
-                new ConfigureDiscountPolicyCommand(10m, "owner", "discount-policy", "discount-policy"),
+                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
                 owner);
             await unit.CommitAsync();
         }

@@ -1,7 +1,7 @@
 # Ventas, precios, reservas y crédito — implementación R2-08 y T-017
 
 **Alcance:** R2-08 (cotizaciones, pedidos, reservas, límite de crédito y snapshot fiscal de pedido) y T-017 (listas de precios, resolución de precio en servidor y aprobación de descuentos)
-**Estado:** R2-08 merged; T-017 parcial (rama `feature/t-017-sales`): listas de precios, resolución de precio y aprobación de descuentos implementadas; entregas, comisiones, devoluciones, precios por canal/segmento y descuentos porcentuales pendientes
+**Estado:** R2-08 merged; T-017 parcial: listas de precios, resolución de precio y aprobación de descuentos implementadas; la revisión post-T-017 añade scopes de compañía y retira `RequiredRole` de la configuración pública; entregas, comisiones, devoluciones, precios por canal/segmento, descuentos porcentuales y umbral por moneda (`DEC-026`) pendientes
 
 ## 1. Límites
 
@@ -26,6 +26,7 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito, referencias de
 - Resolución determinista en servidor, en este orden: lista asignada al cliente vigente, lista base vigente, precio del artículo en Inventory. El canal/segmento no está modelado todavía.
 - La línea de cotización guarda `unit_price` y `price_list_id` como snapshot; el pedido copia ambos. El cliente ya no envía precios unitarios en el contrato R2.
 - El descuento se captura por línea como monto. Si el total de descuentos alcanza el umbral configurado para `sales.quote.discount` y el actor no tiene `administration.approval.manage`, se crea una solicitud de aprobación y la cotización no puede confirmarse hasta que esté aprobada. Un actor con permiso de aprobación puede aplicar el descuento sin solicitud.
+- El umbral actual es tenant-wide y no distingue moneda: `ApprovalRule` solo almacena `ThresholdAmount`. No se permite conversión ni tipos de cambio en esta rebanada; la propuesta `DEC-026` y sus decisiones pendientes están en [t-017-post-review.md](t-017-post-review.md). Mientras no se apruebe, no se debe interpretar el umbral como una comparación multimoneda válida.
 - La aprobación se registra con `ApprovalService` (regla, solicitud, decisión y auditoría). El estado se expone en la cotización (`discountApprovalRequestId`, `discountApprovalStatus`).
 - Los cambios de lista, ítem de lista, asignación y política de descuento se auditan. Las cotizaciones y pedidos conservan el precio resuelto y el descuento aplicado.
 
@@ -60,7 +61,8 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito, referencias de
 - Idempotencia en creación de cotización, confirmación, cancelación, límite de crédito, alta/actualización de listas, asignación cliente-lista, configuración de política y decisión de descuento.
 - Eventos outbox: `sales.quote.created`, `sales.order.confirmed`, `sales.order.cancelled`, `sales.credit_limit.updated`.
 - Auditoría en las operaciones de documento, crédito, precios, asignaciones y aprobaciones.
-- Configuración de política: `PUT /api/v1/sales/discount-policy` (tenant-wide). Decisión: `POST /api/v1/sales/quotes/{quoteId}/discount-approval`.
+- Configuración de política: `PUT /api/v1/sales/discount-policy` (tenant-wide, solo monto). La autorización de decisión es `administration.approval.manage`; el campo legado `required_role` no se expone ni participa. Decisión: `POST /api/v1/sales/quotes/{quoteId}/discount-approval`.
+- La asignación y consulta de scopes de compañía se realiza en Administration (`/api/v1/administration/users/{userId}/company-scopes`), con `administration.user.manage`, validación de membresía, auditoría e idempotencia; ver [t-017-post-review.md](t-017-post-review.md).
 - Cancelación reversible; pedidos y líneas confirmados no se editan.
 
 ## 8. Fuera de alcance
@@ -69,6 +71,7 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito, referencias de
 - Comisiones, vendedores y condiciones de pago.
 - Precios por canal o segmento (no existe todavía un modelo de canal/segmento en las cotizaciones).
 - Descuentos porcentuales, descuentos globales autorizados y descuentos promocionales adicionales.
+- Umbrales de aprobación por moneda y cualquier conversión FX; propuesta `DEC-026` pendiente.
 - Integración efectiva del límite de crédito con el saldo de CxC expuesto por R2-10 (diferida; no forma parte de R2-12A/B).
 - Aprobación de excepciones de crédito y conversión multimoneda.
 - Interfaces de usuario y reportes de ventas.

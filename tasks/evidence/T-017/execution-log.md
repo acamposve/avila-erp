@@ -30,5 +30,5 @@
 ## Bloqueos y pendientes
 
 - **T-017 sigue parcial:** entregas, comisiones, devoluciones comerciales, precios por canal/segmento, descuentos porcentuales/globales y la integración del crédito con CxC siguen pendientes.
-- **O-09:** la asignación pública de scopes de compañía para el rol `member` no tiene endpoint; el flujo de vendedor se valida con `AuthorizationService.AssignScopeAsync` y requiere definición de producto/Administration.
+- **O-09:** cubierto en la revisión posterior; la asignación/consulta pública de scopes de compañía se implementó en Administration (ver [R2-POST-T-017](../R2-POST-T-017/execution-log.md)).
 - No se declara la tarea `verified`: falta revisión y aprobación humana.

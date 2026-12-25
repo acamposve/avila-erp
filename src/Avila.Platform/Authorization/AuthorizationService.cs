@@ -233,51 +233,6 @@ public sealed class AuthorizationService
             cancellationToken);
     }
 
-    public async Task AssignScopeAsync(
-        IUnitOfWork unitOfWork,
-        SessionPrincipal actor,
-        Guid userId,
-        AccessScopeRef scope,
-        CancellationToken cancellationToken = default)
-    {
-        if (!IsValidScopeType(scope.Type))
-        {
-            throw new ArgumentException("Scope type must be company, branch or warehouse.", nameof(scope));
-        }
-
-        await EnsureAllowedAsync(
-            unitOfWork,
-            actor,
-            Permissions.AdministrationUserManage,
-            cancellationToken: cancellationToken);
-
-        await using var context = new PlatformDbContext(
-            unitOfWork.OptionsFor<PlatformDbContext>("platform"));
-        unitOfWork.Enlist(context);
-
-        var exists = await context.AccessScopes.AnyAsync(
-            x => x.TenantId == unitOfWork.TenantId
-                 && x.UserId == userId
-                 && x.ScopeType == scope.Type
-                 && x.ScopeId == scope.Id,
-            cancellationToken);
-
-        if (exists)
-        {
-            return;
-        }
-
-        context.AccessScopes.Add(new AccessScope
-        {
-            Id = Guid.NewGuid(),
-            TenantId = unitOfWork.TenantId,
-            UserId = userId,
-            ScopeType = scope.Type,
-            ScopeId = scope.Id
-        });
-        await context.SaveChangesAsync(cancellationToken);
-    }
-
     private static bool IsValidScopeType(string type)
         => type is "company" or "branch" or "warehouse";
 }

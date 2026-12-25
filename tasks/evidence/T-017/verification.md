@@ -23,7 +23,7 @@
 ## Qué no se probó
 
 - Entregas, comisiones, devoluciones comerciales, precios por canal/segmento, descuentos porcentuales/globales y wiring del crédito con CxC.
-- La asignación pública de scopes de compañía (solo se usó el servicio de autorización).
+- La asignación pública de scopes de compañía se probó en la revisión posterior [R2-POST-T-017](../R2-POST-T-017/verification.md); no se repitió en esta rebanada.
 - Carga concurrente específica de creación de listas o decisiones de aprobación.
 - Verificación humana formal de la tarea.
 
@@ -31,4 +31,4 @@
 
 - El umbral de descuento es tenant-wide y no por compañía porque `ApprovalRule` no tiene ese alcance.
 - Un actor con `administration.approval.manage` puede aplicar descuentos sin solicitud; el criterio `AC-VEN-02` se enfoca en el vendedor sin permiso.
-- La ausencia de endpoint público para asignar scopes (`O-09`) limita la operación del rol `member` sin provisioning previo.
+- La operación del rol `member` sigue requiriendo provisioning previo de un scope de compañía; la operación administrativa ya existe (ver [R2-POST-T-017](../R2-POST-T-017/verification.md)).

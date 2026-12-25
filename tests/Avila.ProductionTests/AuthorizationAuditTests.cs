@@ -58,11 +58,16 @@ public sealed class AuthorizationAuditTests
 
         await using (var unitOfWork = await BeginAsync(tenant))
         {
-            await authorization.AssignScopeAsync(
-                unitOfWork,
-                owner,
-                userId,
-                AccessScopeRef.Company(companyA.Id));
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unitOfWork,
+                    owner,
+                    userId,
+                    companyA.Id,
+                    "member-scope-a",
+                    "member-scope-a");
             await unitOfWork.CommitAsync();
         }
 
