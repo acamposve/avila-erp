@@ -24,32 +24,18 @@ Ambas reglas no pueden cumplirse a la vez cuando `accounting_enabled = true`. La
 
 1. **ADR-009 sigue siendo la decisión vigente.** Cuando una empresa tiene contabilidad activa, el posting crítico es síncrono y forma parte de la unidad de trabajo del documento de origen. Cualquier fallo del posting revierte documento, número, efectos de cartera/inventario y outbox.
 2. **El outbox no es el mecanismo de posting.** Sus eventos son de integración/proyección posterior al commit. Las filas del catálogo R2 que listan a Ledger como consumidor de eventos de documentos se interpretan como notificaciones/proyecciones, no como disparadores obligatorios del asiento. Si se aprueba este ADR, el plan R2 debe corregir §1/§3/§4.1 en un PR separado.
-3. **Evento de dominio en proceso.** El documento de origen publica un evento de dominio con hechos inmutables, identificador de origen, versión de origen, correlación e idempotencia. Un suscriptor/orquestador registrado en el punto de composición invoca el posting de Ledger dentro de la misma UoW. Se propone un dispatcher de eventos en proceso propiedad de Platform/Application, sin broker, sin llamada HTTP entre módulos y sin framework de mediación externo. Una orquestación equivalente en `Avila.Application` es una alternativa aceptable si se documenta en el PR de implementación.
+3. **Evento de dominio en proceso.** El documento de origen publica un evento de dominio con hechos inmutables, identificador de origen, versión de origen, correlación e idempotencia. Un suscriptor registrado en el punto de composición invoca el posting de Ledger dentro de la misma UoW. El mecanismo concreto de despacho y participación transaccional se especifica en [ADR-015](ADR-015-in-process-domain-events.md); ADR-014 fija la frontera posting/outbox y ADR-015 fija la infraestructura que la implementa.
 4. **Dirección de dependencias.** Ningún módulo de negocio referencia la implementación de Ledger. El suscriptor de Ledger puede depender de los contratos de evento de los módulos que publican; la dirección de composición se resuelve en el punto de montaje de la aplicación.
 5. **Responsabilidades del posting.** El documento de origen aporta hechos y referencias, no cuentas. Ledger resuelve las reglas de posting y les asigna cuentas configuradas por empresa. Las reglas no tienen fallback: si no hay regla/cuenta aplicable, el posting falla. La clave de posting incluye tenant, tipo de fuente, ID, versión y tipo de asiento, y es única en PostgreSQL.
 6. **Idempotencia y trazabilidad.** Un reintento de la misma fuente/versión devuelve el asiento existente; una clave con contenido distinto falla. El asiento conserva la referencia al documento y su versión; la reversión es un asiento nuevo que referencia al original. El outbox no puede crear un asiento ni siquiera tras reintentos.
 7. **Activación.** El flag `accounting_enabled` es una capacidad técnica, no un cutover. La activación productiva de contabilidad requiere el proceso aprobado de T-025 y la validación contable externa. Este ADR no implementa ni autoriza el cutover.
 8. **FX.** La política de diferencias cambiarias y las cuentas de ganancia/pérdida no se deciden aquí: permanecen en DEC-022/`D-14`, pendientes de validación contable. Este ADR solo fija la ruta de posting, no sus valores.
 
-### 2.1 Diseño propuesto del despacho en proceso
+### 2.1 Mecanismo de despacho
 
-| Elemento | Diseño propuesto |
-|---|---|
-| Contrato de evento | El módulo dueño define el evento de dominio en su `.Contracts` con hechos inmutables, `source_id`, `source_version`, compañía, fecha de negocio y correlación. No incluye cuentas ni reglas de posting. |
-| Publicación | El módulo de origen publica el evento a través de una abstracción de Platform (`IDomainEventPublisher` o equivalente) usando el mismo `IUnitOfWork`. No referencia `Avila.Modules.Ledger`. |
-| Dispatcher | Implementación interna mínima en Platform/Application, sin broker ni framework de mediación externo. Recibe la UoW y el evento, y resuelve los handlers registrados para el tipo de evento. |
-| Handlers | Interfaz genérica de handler (`IDomainEventHandler<TEvent>` o equivalente). Ledger implementa los handlers de posting; su registro se hace en el punto de composición, no dentro de Billing/Purchasing. |
-| Atomicidad | El handler comparte la conexión, transacción y UoW del origen; no abre una transacción propia ni llama a servicios externos. Una excepción no capturada revierte la transacción completa; el dispatcher no hace commit. |
-| Orden de persistencia | El origen persiste el documento y publica el evento; el handler crea el asiento; el origen escribe los eventos de integración en outbox; un único commit cierra el caso de uso. |
-| Outbox | El evento de dominio no se encola en outbox ni se consume para crear el asiento. Los eventos de integración post-commit no son la fuente del posting. |
-| Idempotencia | El handler escribe el asiento con `posting_key` único; un reintento devuelve el asiento existente y un contenido distinto con la misma clave revierte la operación. |
-| Registro y fallo cerrado | El punto de composición debe registrar un handler para cada evento crítico; si falta, el evento crítico falla. No hay fallback silencioso ni posting diferido. |
-| Orden y multiplicidad | En R2-12B, un handler crítico por evento. Si en el futuro se agregan más, el orden debe ser determinista y todos comparten la transacción; se prohíbe el despacho recursivo de eventos críticos desde un handler. |
-| Prohibiciones | Llamadas HTTP entre módulos, brokers, consultas a tablas de otro módulo, transacciones anidadas y dependencias directas de módulos de negocio a Ledger. |
+El diseño operativo del despacho, la participación transaccional de los handlers, el registro en el punto de composición y las modificaciones requeridas en Platform se especifican en [ADR-015](ADR-015-in-process-domain-events.md), también propuesto. ADR-014 y ADR-015 deben aprobarse juntos o ADR-014 antes; R2-12B no se implementa sin ambos.
 
-La representación persistida del estado contable del documento (`posted`, `not_applicable`, etc.) queda fuera de este diseño y se define en T-024/R3. No puede resolverse creando una referencia de Billing/Purchasing a Ledger; si se requiere una capacidad de consulta, debe pasar por un contrato neutral o por el punto de composición y documentarse en el ADR correspondiente.
-
-La orquestación equivalente en `Avila.Application` es una alternativa válida, pero no se combina con el dispatcher: el ADR debe decidir una ruta. Si se elige orquestación, el caso de uso debe ejecutarse siempre a través de ella y nunca desde un endpoint que llame directamente al módulo de origen.
+La evidencia de código que motiva ADR-015 está en [R2-12 — Verificación técnica del despacho en proceso](../architecture/r2-12-dispatcher-feasibility.md). La representación persistida del estado contable del documento (`posted`, `not_applicable`, etc.) queda fuera de este diseño y se define en T-024/R3.
 
 ## 3. Consecuencias
 
@@ -95,13 +81,14 @@ Con PostgreSQL real y sin pruebas que dependan de tiempo real:
 - Aprobación explícita de @acamposve como responsable de arquitectura; este documento no se autoaprueba.
 - Si se aprueba, un PR separado corrige el plan R2 y registra la decisión en [docs/decisions/README.md](README.md).
 - La validación contable de la política de FX y de las reglas de reconocimiento sigue en T-023/DEC-022; no forma parte de esta aprobación.
-- R2-12B no se implementa antes de la aprobación de este ADR y de la decisión de alcance (DEC-023).
-- El dispatcher en proceso descrito en §2.1 forma parte de esta aprobación; no se implementa como infraestructura hasta que el ADR esté aprobado. Introducir un framework de mediación externo requeriría un ADR adicional.
+- R2-12B no se implementa antes de la aprobación de este ADR, de ADR-015 y de la autorización de alcance (DEC-023 o autorización equivalente).
+- El mecanismo de despacho y la infraestructura de eventos se rigen por ADR-015; no se implementan hasta que ADR-014 y ADR-015 estén aprobados. Introducir un framework de mediación externo requeriría un ADR adicional.
 - Cualquier sustitución de ADR-009 requeriría otro ADR aprobado que lo reemplace expresamente; este documento no lo hace.
 
 ## 7. Referencias
 
 - [ADR-009 — Contabilización y cutover R2→R3](ADR-009-accounting-and-cutover.md)
+- [ADR-015 — Eventos de dominio en proceso y participación transaccional de handlers](ADR-015-in-process-domain-events.md)
 - [ADR-005 — Transactional outbox](ADR-005-transactional-outbox.md)
 - [ADR-007 — Modelo transaccional y contexto de tenant](ADR-007-transaction-and-tenant-context.md)
 - [R2 Execution Plan](../architecture/r2-execution-plan.md)

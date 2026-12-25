@@ -1,6 +1,6 @@
 # Decisiones de arquitectura y decisiones abiertas
 
-**Versión:** 1.2 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
+**Versión:** 1.3 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
 
 ## 1. Architecture Decision Records (ADR)
 
@@ -19,7 +19,8 @@
 | [ADR-011](ADR-011-immutable-audit.md) | Auditoría inmutable, consulta y retención | Aceptado | Hash chain, auditoría, exportación y retención |
 | [ADR-012](ADR-012-identity-sessions.md) | Sesiones, MFA y recuperación de identidad | Aceptado | Sesiones opacas, MFA obligatorio y step-up |
 | [ADR-013](ADR-013-topology-operations.md) | Topología, operación y telemetría | Aceptado | DigitalOcean/nyc3, read-replica readiness, OTel/Prometheus |
-| [ADR-014](ADR-014-accounting-posting-and-outbox.md) | Frontera del posting contable y el outbox (aclaración de ADR-009) | **Propuesto — pendiente de aprobación** | Posting síncrono, outbox post-commit, dispatcher en proceso, R2-12B |
+| [ADR-014](ADR-014-accounting-posting-and-outbox.md) | Frontera del posting contable y el outbox (aclaración de ADR-009) | **Propuesto — pendiente de aprobación** | Posting síncrono, outbox post-commit, R2-12B |
+| [ADR-015](ADR-015-in-process-domain-events.md) | Eventos de dominio en proceso y participación transaccional de handlers | **Propuesto — pendiente de aprobación** | Infraestructura del dispatcher, participante sin commit, R2-12B |
 
 Los ADR se aprueban por el responsable de arquitectura. Un agente de IA **no** puede aprobar ni reemplazar un ADR; solo proponerlo.
 
@@ -53,7 +54,7 @@ Una decisión abierta bloquea el trabajo que depende de ella. Mientras no se res
 | DEC-020 | Política de anulación de comprobantes fiscales | Anulación administrativa vs nota de crédito | Solo nota de crédito / anulación validada | Solo reversión documentada hasta validación legal | Legal + Fiscal | R2/R3 | **Pendiente de validación legal** |
 | DEC-021 | Excepciones de alcance R1 | Cierre de G1 sin iniciar R2 | Aceptar excepciones nombradas / cerrar brechas | Aceptar sólo las excepciones aprobadas por @acamposve; expiran en Production Readiness Gate | @acamposve | G1/R2 | **Aprobada 2026-11-15; ver decisión** |
 | DEC-022 | Política contable de diferencias cambiarias (`D-14`) | `TES-010`/`AC-TES-05`, FX realizada y revaluación; R2-12B | Aprobar modelo ADR-009 §2.10 / modificarlo / diferir posting | Validar con contador; hasta entonces solo captura, cálculo y evento, sin posting a resultado | Contabilidad + Producto + especialista | R2-12B FX / R3 | **Propuesta — pendiente de validación contable** |
-| DEC-023 | Alcance de R2-12 y planificación del cierre R2 | R2-12 mezcla requisitos R2 y R3; T-020/T-021 no tienen hito | Split R2-12A/B + R2-14/R2-15 / mantener plan / mover integración a R3 | Split y añadir hitos; R2-13 depende de T-020/T-021 verificados | @acamposve + Producto | Plan R2 (R2-14/R2-15, R2-13); no bloquea R2-12A/B | **Propuesta — pendiente de aprobación** |
+| DEC-023 | Alcance de R2-12 y planificación del cierre R2 | R2-12 mezcla requisitos R2 y R3; T-020/T-021 no tienen hito; la autorización de R2-12A no se infiere de DEC-024 | Split R2-12A/B + R2-14/R2-15 / mantener plan / mover integración a R3 | Split y añadir hitos; autorización explícita de alcance; R2-13 depende de T-020/T-021 verificados | @acamposve + Producto | Autorización de alcance R2-12A/B y plan R2; no es dependencia técnica | **Propuesta — pendiente de aprobación** |
 | DEC-024 | Autoridad de la moneda funcional por empresa | Dominio y ADR-010 la asignan a `Company`; la implementación solo existe en `accounting.company_settings` (Ledger) | Administration dueña / Ledger dueña / duplicar | Administration dueña con contrato de lectura; migrar el dato existente; no duplicar | Arquitectura + Contabilidad | R2-12A / R3 | **Propuesta — pendiente de decisión** |
 | DEC-025 | Frontera y dueño de caja/tesorería para T-020 | Arquitectura y dominio asignan caja y CxC/CxP a `TES`; plan R2 y código ubican CxC en Billing y CxP en Purchasing; no hay módulo TES | Módulo Treasury para caja / extender Billing-Purchasing / mover CxC-CxP a Treasury | Módulo Treasury para caja y medios, con ADR de frontera; mantener CxC/CxP en Billing/Purchasing en R2 | Arquitectura + Producto | T-020 / R2-14 | **Propuesta — pendiente de decisión** |
 
@@ -107,6 +108,6 @@ Estas resoluciones se conservan como histórico. El baseline vigente es el de 2.
 - `DEC-010`, `DEC-013`, `DEC-017` bloquean R4.
 - `DEC-011`, `DEC-014` bloquean R5.
 - `DEC-015`, `DEC-016` bloquean R6 y la publicación.
-- `ADR-014` y `DEC-022`…`DEC-025` son **propuestas** del 2026-12-25, no decisiones aprobadas. Afectan respectivamente a R2-12B, FX, cambios del plan R2, moneda funcional/R2-12A y T-020. DEC-023 no bloquea R2-12A ni R2-12B. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md) y la [revisión documental](../documentation-review.md).
+- `ADR-014`, `ADR-015` y `DEC-022`…`DEC-025` son **propuestas** del 2026-12-25, no decisiones aprobadas. Afectan a R2-12B (ADR-014/ADR-015), FX (DEC-022), cambios del plan y autorización de alcance (DEC-023), moneda funcional/R2-12A (DEC-024) y T-020 (DEC-025). DEC-023 no es una dependencia técnica de R2-12A/B, pero es la vía propuesta para autorizar el split y formalizarlo en el plan; resolver DEC-024 no autoriza el inicio de R2-12A. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md), la [verificación técnica](../architecture/r2-12-dispatcher-feasibility.md) y la [revisión documental](../documentation-review.md).
 
 Ver el detalle de impacto en [roadmap.md §11](../product/roadmap.md#11-decisiones-que-condicionan-el-roadmap).

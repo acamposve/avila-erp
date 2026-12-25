@@ -1,7 +1,7 @@
 # Revisión de consistencia documental — ÁVILA ERP
 
-**Versión:** 1.2 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
-**Estado:** revisión viva; la línea base 2026-11-08 está cerrada; F-24…F-30 siguen pendientes de decisión y F-31/F-32 son correcciones documentales sujetas a revisión
+**Versión:** 1.3 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
+**Estado:** revisión viva; la línea base 2026-11-08 está cerrada; F-24…F-30 siguen pendientes de decisión, F-31…F-33 son correcciones documentales y F-34 registra una propuesta arquitectónica pendiente (ADR-015)
 
 ## 1. Propósito
 
@@ -79,8 +79,10 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | F-28 | Dominio, ADR-010 y PRD asignan la moneda funcional a la empresa (`Company`); la implementación solo la tiene `accounting.company_settings` (Ledger) y `Administration.Company` no la expone | [administration.md](domain/administration.md), [ADR-010](decisions/ADR-010-monetary-precision.md), [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Propuesta DEC-024: autoridad única y contrato de lectura; no duplicar | **Pendiente de decisión (DEC-024)** |
 | F-29 | `FAC-006` exige moneda, tasa, fuente y vigencia, pero su AC asignado (`AC-FAC-02`) solo verifica cálculo de impuestos y redondeo; el AC no ejercita la tasa | [functional-requirements.md](requirements/functional-requirements.md), [acceptance-criteria.md](requirements/acceptance-criteria.md) | Propuesta de AC específico o criterio `R2-12-AC-01/02`; no reasignar ni renumerar AC existentes | **Pendiente de aprobación** |
 | F-30 | El catálogo de eventos del plan R2-12 incluye `treasury.payment.posted`, `fx.realized` y `purchasing.invoice.posted`, que no existen; el flujo de entrega/COGS tampoco existe, aunque `inventory.issue.posted` sí existe para otras operaciones | [r2-execution-plan.md](architecture/r2-execution-plan.md), [fiscal-billing-engine.md](architecture/fiscal-billing-engine.md), [payables-engine.md](architecture/payables-engine.md) | Inventario de eventos reales y contratos versionados en R2-12; no simular consumidores ni contabilizar COGS desde la factura | **Pendiente de decisión/refinamiento** |
-| F-31 | La propuesta R2-12 exigía todas las decisiones (ADR-014 y DEC-022…DEC-025) antes de iniciar R2-12A, aunque R2-12A solo depende de DEC-024; además, T-021 se hacía depender en bloque de T-020 | [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md), [T-021](../tasks/T-021-import-reports.md) | Corregido documentalmente: dependencias por alcance; R2-12A no espera ADR-014/DEC-022/DEC-023/DEC-025; la importación de T-021 no espera T-020, solo el reporte/saldos de caja | **Corregido documentalmente; sujeto a revisión** |
+| F-31 | La propuesta R2-12 exigía todas las decisiones (ADR-014 y DEC-022…DEC-025) antes de iniciar R2-12A, aunque R2-12A solo depende técnicamente de DEC-024; además, T-021 se hacía depender en bloque de T-020 | [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md), [T-021](../tasks/T-021-import-reports.md) | Corregido documentalmente: dependencias por alcance; R2-12A no espera técnicamente ADR-014/DEC-022/DEC-025; DEC-023 no es dependencia técnica pero es la vía de autorización de alcance (ver F-33); la importación de T-021 no espera T-020, solo el reporte/saldos de caja | **Corregido documentalmente; sujeto a revisión** |
 | F-32 | Los índices y documentos de motor mantenían estados «en revisión» después de integrar R2-05…R2-11 | [docs/README.md](README.md), [tax-engine.md](architecture/tax-engine.md), [ledger-core.md](architecture/ledger-core.md), [receivables-engine.md](architecture/receivables-engine.md), [fiscal-billing-engine.md](architecture/fiscal-billing-engine.md), [sales-engine.md](architecture/sales-engine.md), [purchasing-engine.md](architecture/purchasing-engine.md), [payables-engine.md](architecture/payables-engine.md) | Actualizados con estados diferenciados: Merged, implementado pendiente de verificación humana, parcial y pendiente; el merge no implica verificación funcional | **Corregido documentalmente; sujeto a revisión** |
+| F-33 | El plan indicaba que DEC-023 no bloquea R2-12A; era correcto como dependencia técnica, pero podía leerse como autorización de inicio. El plan R2 aprobado no define el corte R2-12A ni sus criterios | [r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md), [decisions/README.md](decisions/README.md) | Separadas dependencias técnicas y autorizaciones de alcance: R2-12A requiere autorización explícita del propietario, vía DEC-023 o autorización de corte registrada; resolver DEC-024 no autoriza el inicio | **Corregido documentalmente; sujeto a revisión** |
+| F-34 | ADR-014 propone un dispatcher en proceso que el código no puede implementar tal cual: no hay eventos tipados, publicador, handlers ni registro; `IUnitOfWork` expone commit/rollback; falta restricción de autoridad y puede haber ciclos DI; el payload de factura no contiene el desglose tributario completo | [ADR-014](decisions/ADR-014-accounting-posting-and-outbox.md), [ADR-015](decisions/ADR-015-in-process-domain-events.md), [r2-12-dispatcher-feasibility.md](architecture/r2-12-dispatcher-feasibility.md) | Propuesta ADR-015 (eventos de dominio en proceso y participante transaccional sin commit); ADR-014 ya la referencia. La base transaccional actual soporta atomicidad, pero requiere cambios en Platform y composición; ADR-015 sigue pendiente | **Propuesta registrada; pendiente de aprobación** |
 
 ## 5. Estado de consistencia
 
@@ -100,8 +102,9 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | Posting contable y outbox | **No**: F-24 pendiente de ADR-014 |
 | Cobertura del cierre R2 | **No**: F-26 pendiente de DEC-023 (T-020/T-021) |
 | Autoridad de la moneda funcional | **No**: F-28 pendiente de DEC-024 |
-| Secuencia y dependencias de R2-12 | **Corregida documentalmente** (F-31); R2-12A solo depende de DEC-024 y la importación de T-021 no depende de R2-14 |
+| Secuencia y dependencias de R2-12 | **Corregida documentalmente** (F-31/F-33): dependencias técnicas y autorizaciones de alcance separadas; R2-12A requiere autorización explícita; la importación de T-021 no depende de R2-14 |
 | Estados de módulos R2 | **Actualizados** (F-32); `Merged` no implica verificación funcional |
+| Dispatcher en proceso | **No implementable sin cambios de Platform** (F-34); ADR-015 propuesto; la base transaccional actual sí soporta la atomicidad |
 | Ninguna tasa/fórmula afirmada sin fuente | Sí; materias reguladas marcadas `PENDIENTE DE VALIDACIÓN LEGAL / CONTABLE` |
 | Sin código, migraciones ni despliegues | Sí; el repositorio es exclusivamente documental |
 
@@ -130,6 +133,7 @@ Verificar que la documentación maestra sea internamente consistente, trazable y
 | `DEC-004` Almacenamiento documental | R2 | Media | Arquitectura |
 | `DEC-005` Ratificación de moneda/redondeo | R1/R2 | Media | Producto + Contabilidad |
 | `ADR-014` (propuesto) Frontera del posting contable y el outbox | R2-12B / R3 | Alta | @acamposve (Arquitectura) |
+| `ADR-015` (propuesto) Eventos de dominio en proceso y participación transaccional | R2-12B | Alta | @acamposve (Arquitectura) |
 | `DEC-022` (propuesta) Política contable de FX (`D-14`) | R2-12B / R3 | Alta | Contabilidad + Producto + especialista |
 | `DEC-023` (propuesta) Alcance de R2-12 y planificación del cierre R2 | R2 | Alta | @acamposve + Producto |
 | `DEC-024` (propuesta) Autoridad de la moneda funcional | R2-12A / R3 | Alta | Arquitectura + Contabilidad |
@@ -215,3 +219,4 @@ Las verificaciones se ejecutaron con scripts locales de resolución de rutas y e
 | 1.0 | 2026-11-08 | Línea base documental y revisión inicial de consistencia |
 | 1.1 | 2026-12-25 | Hallazgos F-24…F-30 y decisiones propuestas para R2-12, T-020 y T-021 |
 | 1.2 | 2026-12-25 | Revisión de consistencia: secuencia por alcance, dependencia T-021/T-020 y estados de módulos (F-31/F-32) |
+| 1.3 | 2026-12-25 | Separación dependencia técnica/autorización (F-33) y verificación del dispatcher con propuesta ADR-015 (F-34) |

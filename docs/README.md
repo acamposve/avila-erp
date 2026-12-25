@@ -70,6 +70,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [architecture/tax-engine.md](architecture/tax-engine.md) | Motor de impuestos configurable, vigencias, cálculo y snapshots | Merged (R2-05); implementado, pendiente de verificación humana; validación externa pendiente |
 | [architecture/ledger-core.md](architecture/ledger-core.md) | Plan de cuentas, períodos, asientos, reversión y balanza | Merged (R2-11); implementado, pendiente de verificación humana; posting/outbox/FX pendientes (R2-12 propuesto) |
 | [architecture/r2-12-ledger-integration-plan.md](architecture/r2-12-ledger-integration-plan.md) | Diagnóstico y propuesta de alcance, decisiones y criterios de R2-12 | Merged (documento); implementación pendiente de decisiones |
+| [architecture/r2-12-dispatcher-feasibility.md](architecture/r2-12-dispatcher-feasibility.md) | Verificación con código del dispatcher propuesto y cambios requeridos | Propuesta de diagnóstico; ADR-015 pendiente |
 | [architecture/receivables-engine.md](architecture/receivables-engine.md) | CxC, cobros, créditos, antigüedad y exposición | Merged (R2-10); implementado, pendiente de verificación humana; caja/bancos y wiring de crédito pendientes |
 | [architecture/fiscal-billing-engine.md](architecture/fiscal-billing-engine.md) | Facturas locales, notas, snapshot y hooks de CxC | Merged (R2-09); implementado, pendiente de verificación humana; proveedor/formatos pendientes |
 | [architecture/sales-engine.md](architecture/sales-engine.md) | Ventas, reservas, crédito y snapshot fiscal de pedido | Merged (R2-08); parcial; entregas, listas de precios, comisiones y devoluciones pendientes; CxC cubierta por R2-10 |
@@ -100,6 +101,12 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [decisions/ADR-007-transaction-and-tenant-context.md](decisions/ADR-007-transaction-and-tenant-context.md) | Modelo transaccional y contexto de tenant | Aceptado técnicamente |
 | [decisions/ADR-008-concurrency-by-aggregate.md](decisions/ADR-008-concurrency-by-aggregate.md) | Concurrencia por agregado | Aceptado técnicamente |
 | [decisions/ADR-009-accounting-and-cutover.md](decisions/ADR-009-accounting-and-cutover.md) | Contabilización y cutover R2→R3 | Aceptado técnicamente; validación contable pendiente |
+| [decisions/ADR-010-monetary-precision.md](decisions/ADR-010-monetary-precision.md) | Precisión monetaria y multimoneda | Aceptado |
+| [decisions/ADR-011-immutable-audit.md](decisions/ADR-011-immutable-audit.md) | Auditoría inmutable, consulta y retención | Aceptado |
+| [decisions/ADR-012-identity-sessions.md](decisions/ADR-012-identity-sessions.md) | Sesiones, MFA y recuperación de identidad | Aceptado |
+| [decisions/ADR-013-topology-operations.md](decisions/ADR-013-topology-operations.md) | Topología, operación y telemetría | Aceptado |
+| [decisions/ADR-014-accounting-posting-and-outbox.md](decisions/ADR-014-accounting-posting-and-outbox.md) | Frontera del posting contable y el outbox | Propuesto — pendiente de aprobación |
+| [decisions/ADR-015-in-process-domain-events.md](decisions/ADR-015-in-process-domain-events.md) | Eventos de dominio en proceso y participación transaccional | Propuesto — pendiente de aprobación |
 | [architecture/spike-verification-2026-11-08.md](architecture/spike-verification-2026-11-08.md) | Evidencia T-01…T-19 (19 pruebas) sobre PostgreSQL 18 | Spike verificado; producción pendiente |
 | [architecture/r1-vertical-slice.md](architecture/r1-vertical-slice.md) | Esqueleto de producción, migraciones y flujo R1 | Scaffold verificado; endpoints/auth pendientes |
 | [architecture/hardening-refinement.md](architecture/hardening-refinement.md) | Refinamiento P1/P2 por historia, ADR, prueba y dueño | T-003 verificado |

@@ -16,7 +16,7 @@
    - **R2-12A (R2):** captura de moneda, tasa, fuente, fecha y valor en moneda funcional en documentos existentes. Cubre parte de `FAC-006`/`AC-FAC-02` y `COM-006`/`AC-COM-03`; no contabiliza.
    - **R2-12B (preparación R3):** reglas de posting, posting automático y diferencias cambiarias realizadas. No es criterio de salida de R2 ni cierra `CON-006`, `AC-CON-04`, `TES-010` o `AC-TES-05`.
 5. **R2 no puede cerrarse con el plan actual.** Faltan hitos para T-020 (caja, arqueo y cierre) y T-021 (importación y reportes), y siguen pendientes la validación fiscal, el onboarding/manual y `DEC-002`/`DEC-006`. Se propone incorporar **R2-14 (T-020 residual)** y **R2-15 (T-021)** antes de R2-13, sin declarar R2 terminado.
-6. **No debe iniciarse R2-12B** hasta aprobar ADR-014 y, para el posting de FX, DEC-022. R2-12A no depende de ADR-014. El siguiente desarrollo recomendado para acercarse a G2 es la brecha de caja/tesorería (T-020), previa decisión de frontera de módulo; R2-12A puede ejecutarse como pieza pequeña de cierre de requisitos R2.
+6. **No debe iniciarse R2-12B** hasta aprobar ADR-014 + ADR-015 y, para el posting de FX, DEC-022. R2-12A no depende de ADR-014/ADR-015, pero **no está autorizado por el mero hecho de resolver DEC-024**: requiere autorización explícita del propietario del alcance R2-12A (recomendado: aprobar DEC-023 o registrar la autorización del corte). El siguiente desarrollo recomendado para acercarse a G2 es la brecha de caja/tesorería (T-020), previa decisión de frontera de módulo.
 
 ## 2. Línea base verificada
 
@@ -112,8 +112,8 @@
 
 1. **Mantener ADR-009 como decisión vigente.** El posting automático de una empresa con contabilidad activa debe ser síncrono y revertir la operación de origen si falla.
 2. **No implementar el posting crítico como consumidor del outbox.** El outbox sigue siendo válido para AR/AP idempotentes, notificaciones, proveedor fiscal, PDF, webhooks, reportes y proyecciones; no para crear el asiento obligatorio.
-3. **Formalizar la aclaración en una propuesta de ADR-014** (pendiente de aprobación) y, si se aprueba, corregir §1/§3 del plan R2 en un PR separado. Este documento no modifica el plan.
-4. **Definir el mecanismo en proceso sin violar la dirección de dependencias.** La arquitectura establece que ningún módulo de negocio referencia a Contabilidad; el handler debe invocarse mediante un mecanismo de composición o un dispatcher en proceso aprobado, no mediante una llamada directa de Billing o Purchasing a `Avila.Modules.Ledger`.
+3. **Formalizar la aclaración en las propuestas ADR-014 y ADR-015** (pendientes de aprobación) y, si se aprueban, corregir §1/§3 del plan R2 en un PR separado. Este documento no modifica el plan.
+4. **Definir el mecanismo en proceso sin violar la dirección de dependencias.** La arquitectura establece que ningún módulo de negocio referencia a Contabilidad; el handler debe invocarse mediante el mecanismo de composición y participación transaccional de ADR-015, no mediante una llamada directa de Billing o Purchasing a `Avila.Modules.Ledger`.
 5. **No activar contabilidad productiva con el flag `accounting_enabled`.** La activación requiere el cutover aprobado de T-025 (`D-18`), pendiente de validación contable.
 6. **No codificar cuentas, tasas ni políticas.** El posting usa reglas configuradas por empresa y datos validados; la ausencia de regla debe fallar, nunca aplicar un valor por defecto.
 
@@ -150,16 +150,17 @@ Si el propietario decidiera, en cambio, sustituir ADR-009 por otra decisión que
 
 | Decisión | Propuesta | Dueño | Bloquea | Estado |
 |---|---|---|---|---|
-| ADR-014 | Frontera posting contable / outbox y mecanismo en proceso | @acamposve (Arquitectura) | R2-12B; corrección posterior del plan R2 | **Propuesto — pendiente de aprobación** |
+| ADR-014 | Frontera posting contable / outbox | @acamposve (Arquitectura) | R2-12B; corrección posterior del plan R2 | **Propuesto — pendiente de aprobación** |
+| ADR-015 | Eventos de dominio en proceso y participación transaccional de handlers | @acamposve (Arquitectura) | R2-12B | **Propuesto — pendiente de aprobación** |
 | DEC-022 | Política contable de diferencias cambiarias (`D-14`) | Contabilidad + Producto + especialista | R2-12B FX, R3 | **Propuesta — pendiente de validación contable** |
-| DEC-023 | Split R2-12A/B y plan de cierre R2 (T-020/T-021) | @acamposve + Producto | Plan R2 (R2-14/R2-15 y R2-13); no bloquea R2-12A/B | **Propuesta — pendiente de aprobación** |
+| DEC-023 | Split R2-12A/B y plan de cierre R2 (T-020/T-021) | @acamposve + Producto | Autorización de alcance R2-12A/B y plan R2; no es dependencia técnica | **Propuesta — pendiente de aprobación** |
 | DEC-024 | Autoridad única de la moneda funcional por empresa | Arquitectura + Contabilidad | R2-12A, R3 | **Propuesta — pendiente de decisión** |
 | DEC-025 | Frontera/dueño de caja y tesorería para T-020 | Arquitectura + Producto | T-020 / R2-14 | **Propuesta — pendiente de decisión** |
 
 Detalle de las opciones:
 
 - **DEC-022 (FX):** (a) aprobar el modelo de ADR-009 §2.10 tras validación contable; (b) modificarlo; (c) diferir todo posting de FX. Recomendación: hasta contar con validación, implementar únicamente captura, cálculo y evento; no posting a cuentas de ganancia/pérdida. La política debe fijar tasa aplicable, tratamiento de pagos parciales, redondeo, cuentas y revaluación. No se inventan valores.
-- **DEC-023 (alcance/plan):** (a) split R2-12A/B, añadir R2-14/R2-15 y hacer que R2-13 dependa de T-020/T-021 verificados; (b) mantener el plan y aceptar que G2 permanezca bloqueado; (c) mover toda la integración contable a R3. Recomendación: (a).
+- **DEC-023 (alcance/plan):** (a) autorizar el alcance R2-12A/B, formalizar el split, añadir R2-14/R2-15 y hacer que R2-13 dependa de T-020/T-021 verificados; (b) mantener el plan y aceptar que G2 permanezca bloqueado; (c) mover toda la integración contable a R3. Recomendación: (a).
 - **DEC-024 (moneda funcional):** el dominio y ADR-010 asignan la moneda funcional a `Company`; la implementación solo existe en `accounting.company_settings` (R2-11). Opciones: (a) `Administration` es dueña y Ledger la consume por contrato; (b) Ledger es dueña y los demás módulos la consumen; (c) duplicar. Recomendación: (a), con migración del dato existente y contrato de lectura; (c) se rechaza por duplicar autoridad.
 - **DEC-025 (tesorería):** (a) crear un módulo `Treasury` para cajas/sesiones/arqueo/medios de pago, manteniendo CxC/CxP en Billing/Purchasing para R2; (b) extender Billing/Purchasing con caja; (c) mover CxC/CxP/cobros/pagos a Treasury ahora. Recomendación: (a), con ADR de frontera que documente la excepción temporal y la convergencia futura; (c) es un refactor incompatible con el plan R2 actual.
 
@@ -181,8 +182,8 @@ Detalle de las opciones:
 | ID | Criterio propuesto | Trazabilidad / prueba |
 |---|---|---|
 | R2-12-AC-05 | Las reglas de posting son datos por empresa: tipo/fuente, vigencia, versión, roles→cuentas. No hay plan de cuentas base ni cuentas legales embebidas. Sin regla aplicable se rechaza con código estable; no hay fallback. La versión usada queda vinculada al asiento. | `CON-006` (R3); prueba negativa y de versionado |
-| R2-12-AC-06 | Con contabilidad activa, cada documento/fuente y versión soportados crea exactamente un asiento balanceado en la misma transacción. Si el posting falla, se revierte el documento, el número, CxC/CxP, stock y el outbox. No se crea asiento mediante outbox. | ADR-009 / ADR-014; T-05/T-06; prueba de rollback forzado |
-| R2-12-AC-07 | Con contabilidad inactiva, la operación se confirma sin asiento y sin estado «pendiente» oculto. La representación persistida del estado contable del documento (`not_applicable`, `posted`, etc.) queda para T-024/R3 y no puede crear una referencia directa de Billing/Purchasing a Ledger. Un eventual cutover se rige por ADR-009/T-025. | ADR-009 §2.2, ADR-014 §2.1; prueba de API/dominio |
+| R2-12-AC-06 | Con contabilidad activa, cada documento/fuente y versión soportados crea exactamente un asiento balanceado en la misma transacción. Si el posting falla, se revierte el documento, el número, CxC/CxP, stock y el outbox. No se crea asiento mediante outbox. | ADR-009 / ADR-014 / ADR-015; T-05/T-06; prueba de rollback forzado |
+| R2-12-AC-07 | Con contabilidad inactiva, la operación se confirma sin asiento y sin estado «pendiente» oculto. La representación persistida del estado contable del documento (`not_applicable`, `posted`, etc.) queda para T-024/R3 y no puede crear una referencia directa de Billing/Purchasing a Ledger. Un eventual cutover se rige por ADR-009/T-025. | ADR-009 §2.2, ADR-015; prueba de API/dominio |
 | R2-12-AC-08 | Un reintento de la misma fuente/versión devuelve el asiento existente; una clave de posting distinta con contenido distinto falla; un asiento manual no colisiona con el espacio de claves automáticas. La unicidad se refuerza en PostgreSQL. | ADR-009 §2.6, T-15; integración y concurrencia |
 | R2-12-AC-09 | El asiento conserva `source_type`, `source_id`, `source_version` (o equivalente), correlación y vínculo con el documento. La reversión crea un asiento nuevo que referencia al original; no se edita ni se borra el original; no se revierte dos veces. | `CON-009`, T-05/T-19; integración y SQL directo |
 | R2-12-AC-10 | La liquidación (cobro/pago) conserva tasa del documento y tasa de liquidación, importes transaccionales/funcionales y la diferencia realizada calculada con el redondeo de ADR-010. Emite `fx.realized` con ambas tasas y nunca recalcula el documento histórico. El posting de la diferencia solo ocurre con cuentas configuradas y política aprobada (DEC-022). | ADR-009 §2.10, `TES-010`/`AC-TES-05` (R3); caso dorado, pago parcial y prueba de historial |
@@ -201,25 +202,32 @@ Detalle de las opciones:
 
 ## 8. Dependencias y secuencia de implementación
 
-### 8.1 Dependencias bloqueantes por alcance
+### 8.1 Dependencias técnicas y autorizaciones de alcance
 
-| Alcance | Decisiones que debe resolver | Decisiones que no lo bloquean |
-|---|---|---|
-| R2-12A | DEC-024 (moneda funcional autoritativa) y sus dependencias técnicas | ADR-014, DEC-022, DEC-023 y DEC-025 |
-| R2-12B | ADR-014 y, para el posting de FX, DEC-022; R2-12A y las fuentes técnicas necesarias | DEC-023 y DEC-025 |
-| R2-14 (T-020 residual) | DEC-025 | ADR-014, DEC-022, DEC-023 y DEC-024 |
-| R2-15 — importación | Ninguna de las cinco; depende de T-014, T-016, T-017 y de los contratos de importación | R2-14, DEC-025, ADR-014, DEC-022, DEC-024 y DEC-023 |
-| R2-15 — reportes | RF/AC aprobados; el reporte de caja y la importación de saldos de caja dependen de R2-14 (y, por tanto, de DEC-025) | ADR-014, DEC-022, DEC-024 y DEC-023 |
-| R2-13 | T-014…T-021 verificados, DEC-002, DEC-006 y validación externa | — |
-| Cambio del plan R2 (añadir R2-14/R2-15 y ajustar R2-13) | DEC-023 | — |
+| Alcance | Dependencias técnicas | Autorizaciones de alcance | Decisiones que no lo bloquean técnicamente |
+|---|---|---|---|
+| R2-12A | DEC-024 y dependencias técnicas de captura monetaria | **Aprobación explícita del propietario del corte R2-12A y de sus criterios `R2-12-AC-01…04`** (vía DEC-023 o autorización de alcance registrada) | ADR-014, ADR-015, DEC-022 y DEC-025 |
+| R2-12B | ADR-014, ADR-015, DEC-022 (posting de FX) y R2-12A | **Aprobación explícita del propietario**; si se mantiene formalmente en R2, DEC-023; no autoriza activación productiva | DEC-025 |
+| R2-14 (T-020 residual) | DEC-025 | Aprobación del propietario para T-020/R2-14; si se añade al plan, DEC-023 | ADR-014, ADR-015, DEC-022 y DEC-024 |
+| R2-15 — importación | T-014, T-016, T-017 y contratos de importación | Aprobación del propietario del alcance de importación; si se añade al plan, DEC-023 | R2-14/DEC-025, ADR-014, ADR-015, DEC-022 y DEC-024 |
+| R2-15 — reportes | RF/AC aprobados; el reporte de caja y la importación de saldos de caja dependen de R2-14 (y de DEC-025) | Aprobación del propietario del alcance/AC de reportes; si se añade al plan, DEC-023 | ADR-014, ADR-015, DEC-022 y DEC-024 |
+| R2-13 | T-014…T-021 verificados, DEC-002, DEC-006 y validación externa | Decisión humana de liberación (T-022) | — |
+| Cambio del plan R2 (añadir R2-14/R2-15 y ajustar R2-13) | — | DEC-023 | — |
 
-**DEC-023 no es prerrequisito de R2-12A ni de R2-12B.** Solo formaliza la incorporación de R2-14/R2-15 y las dependencias de R2-13. Del mismo modo, DEC-025 solo bloquea T-020 y no debe frenar R2-12A ni la importación de T-021.
+**Dependencia técnica no es igual a autorización de alcance.** DEC-024 es una dependencia de R2-12A; DEC-023 no es dependencia técnica, pero es la vía propuesta para formalizar/autorizar el split y la planificación. Resolver DEC-024 no autoriza a iniciar R2-12A.
+
+- **¿Puede iniciar R2-12A sin modificar el plan R2 aprobado?** El plan aprobado incluye R2-12 («integration/FX»), pero no define el corte R2-12A ni sus criterios. R2-12A **solo inicia con autorización explícita del propietario**; esa autorización puede registrar el corte como primer tramo de R2-12 sin editar el texto del plan, o puede hacerse aprobando DEC-023, que formaliza el split y sus criterios en la planificación. La falta de modificación del plan no es, por sí sola, autorización.
+- **¿Qué autorización humana se requiere?** Aprobación explícita de @acamposve del alcance R2-12A y de sus criterios propuestos `R2-12-AC-01…04`; la vía recomendada es aprobar DEC-023, que mantiene su estado de propuesta hasta que se apruebe. Si se opta por no modificar el plan, la autorización debe quedar registrada como decisión de alcance antes de implementar.
+- **R2-12B** requiere ADR-014, ADR-015 y DEC-022 para FX; si se mantiene dentro de R2, también la autorización de alcance/plan DEC-023. No se inicia por tener las dependencias técnicas resueltas sin autorización.
+- **R2-14** solo espera DEC-025 como dependencia técnica; su implementación igualmente requiere autorización de alcance del propietario.
+- **R2-15 importación** no espera R2-14; su autorización de alcance es independiente de DEC-025. **R2-15 reportes** y el reporte/saldos de caja sí esperan R2-14.
+- **DEC-023 no es dependencia técnica de R2-12A ni de R2-12B**, pero permanece como propuesta de autorización/formalización del split y del plan. DEC-025 solo bloquea T-020 y no debe frenar R2-12A ni la importación de T-021.
 
 ### 8.2 Dependencias técnicas y funcionales
 
 - **R2-11** es la base contable manual; su schema de asientos debe ampliarse para `source_version`, tipos de asiento automáticos y reglas de posting en R2-12B.
 - **Billing/Purchasing** necesitan persistir tasas, fuentes y valores funcionales (R2-12A) y exponerlos en contratos/eventos.
-- **Un mecanismo en proceso** es requisito de R2-12B; no existe hoy. El diseño propuesto (dispatcher interno, misma UoW, registro en composición y prohibición de referencias de Billing/Purchasing a Ledger) está en [ADR-014](../decisions/ADR-014-accounting-posting-and-outbox.md) §2.1 y sigue pendiente de aprobación.
+- **Un mecanismo en proceso** es requisito de R2-12B; no existe hoy. El diseño concreto (eventos tipados, participante transaccional sin commit, dispatcher interno y registro en composición) se propone en [ADR-015](../decisions/ADR-015-in-process-domain-events.md) y la evidencia de código está en [verificación técnica](r2-12-dispatcher-feasibility.md). ADR-014 y ADR-015 siguen pendientes de aprobación. La infraestructura actual soporta la transacción compartida, pero no la capa de eventos ni la restricción de commit.
 - **Snapshot fiscal** es la fuente de desglose de impuestos; el contrato de posting debe consumirlo sin recalcular.
 - **T-016** (factura de compra y tres vías) es requisito para `AC-COM-03` completo y para cualquier evento `purchasing.invoice.posted`.
 - **T-017** (entrega/COGS) es requisito para el guardrail de deducción física y costo de venta; no puede simularse desde la factura.
@@ -230,22 +238,26 @@ Detalle de las opciones:
 ### 8.3 Secuencia recomendada
 
 ```text
-1. En cuanto DEC-024 esté resuelta: iniciar R2-12A (moneda funcional + captura de
-   tasa/fuente/vigencia en documentos existentes). La importación de R2-15 no
-   bloquea R2-12A.
-2. En cuanto DEC-025 esté resuelta: iniciar R2-14 (T-020 residual: caja, medios
-   de pago, arqueo y cierre).
-3. R2-15 — importación: puede iniciar en paralelo con R2-14 cuando T-014, T-016,
-   T-017 y los contratos de importación estén listos. No espera caja.
-   R2-15 — reportes: requiere RF/AC aprobados; el reporte de caja y los saldos de
-   caja esperan R2-14. Los demás reportes no esperan R2-14.
+0. Obtener autorización explícita del propietario para el alcance R2-12A
+   (aprobación de DEC-023 o autorización de corte registrada) y resolver DEC-024.
+1. Con autorización y DEC-024 resuelta: iniciar R2-12A (moneda funcional +
+   captura de tasa/fuente/vigencia en documentos existentes). La importación de
+   R2-15 no bloquea R2-12A.
+2. Obtener autorización de alcance y resolver DEC-025: iniciar R2-14 (T-020
+   residual: caja, medios de pago, arqueo y cierre).
+3. R2-15 — importación: con autorización de alcance, puede iniciar en paralelo
+   con R2-14 cuando T-014, T-016, T-017 y los contratos de importación estén
+   listos. No espera caja.
+   R2-15 — reportes: requiere autorización de alcance y RF/AC aprobados; el
+   reporte de caja y los saldos de caja esperan R2-14. Los demás reportes no.
 4. R2-13 se verifica al final, con T-014…T-021, R2-14 y R2-15 cerrados, validación
    externa y DEC-002/DEC-006.
-5. R2-12B (preparación R3): solo con ADR-014 y, para FX posting, DEC-022; se
-   alinea con T-024/T-025. No bloquea ni es bloqueado por R2-14/R2-15.
+5. R2-12B (preparación R3): solo con ADR-014 + ADR-015 aprobados, DEC-022 para
+   FX y autorización de alcance. Si se mantiene formalmente en R2, DEC-023. No
+   bloquea ni es bloqueado por R2-14/R2-15.
 ```
 
-La secuencia no declara que R2-12B sea requisito de G2. Si el propietario decide mantenerlo dentro de R2, no puede usarlo para cerrar requisitos R3 ni para activar contabilidad. DEC-023 solo formaliza los cambios del plan R2; no es una compuerta de R2-12A ni de R2-12B.
+La secuencia no declara que R2-12B sea requisito de G2. Si el propietario decide mantenerlo dentro de R2, no puede usarlo para cerrar requisitos R3 ni para activar contabilidad. DEC-023 formaliza los cambios del plan R2; no es una dependencia técnica de R2-12A/B, pero su aprobación o una autorización de alcance equivalente es necesaria para iniciar la implementación.
 
 ## 9. Impacto sobre R2, R3 y la planificación de G2
 
@@ -267,7 +279,7 @@ El plan R2 actual no tiene hitos para T-020 ni T-021:
 | R2-14 | T-020 residual | Caja, sesiones, arqueo, cierre y medios de pago; frontera de módulo decidida | DEC-025, R2-07/R2-10 |
 | R2-15 | T-021 | Importación CSV con reporte de errores y reportes con RF/AC aprobados | Importación: T-014/T-016/T-017. Reportes: RF/AC; el reporte de caja: R2-14. La importación no depende de R2-14 |
 | R2-13 | T-022 | Matriz de criterios R2/G2, evidencias, onboarding/manual, validación fiscal y decisión humana | R2-14, R2-15, T-014…T-021 verificados, DEC-002/DEC-006 |
-| R2-12B | Preparación R3 | Posting/FX bridge, sin criterio G2 | ADR-014, DEC-022; T-024/T-025 |
+| R2-12B | Preparación R3 | Posting/FX bridge, sin criterio G2 | ADR-014, ADR-015, DEC-022; T-024/T-025 |
 
 No debe declararse G2 cerrado mientras falte cualquier criterio de [releases.md](../../backlog/releases.md) o del [roadmap](../product/roadmap.md). La aprobación de un PR no es aprobación de release.
 
@@ -275,7 +287,7 @@ No debe declararse G2 cerrado mientras falte cualquier criterio de [releases.md]
 
 - R2-12B puede reducir riesgo de T-024, pero no sustituye T-023 (validación contable), T-024 (posting/cierre) ni T-025 (cutover).
 - La política FX (`D-14`/DEC-022), los auxiliares, centros de costo, conciliación y estados financieros siguen en R3 con validación externa.
-- R2-12B no puede considerarse puente aprobado de R3 hasta resolver ADR-014 y DEC-022.
+- R2-12B no puede considerarse puente aprobado de R3 hasta resolver ADR-014, ADR-015 y DEC-022.
 
 ## 10. Estrategia de pruebas
 
@@ -292,11 +304,11 @@ Reglas de prueba: PostgreSQL real, `READ COMMITTED`, bloqueos con `TaskCompletio
 
 ## 11. Recomendación sobre el siguiente desarrollo
 
-1. **No iniciar R2-12B** mientras ADR-014 y, para FX posting, DEC-022 no estén resueltas. Implementar posting por outbox antes de esa decisión reproduciría el riesgo que ADR-009 prohíbe.
-2. **Para acercar G2, el siguiente desarrollo debería ser la brecha de caja/tesorería (T-020 residual, R2-14)**, previa solicitud de DEC-025 y de la decisión de frontera de módulo. Es un criterio explícito de release y no tiene sustituto en el plan actual. La importación de T-021 (R2-15) no debe esperar a R2-14: puede avanzar en paralelo cuando T-014/T-016/T-017 estén listos; solo el reporte de caja y los saldos de caja esperan R2-14.
-3. **R2-12A (captura monetaria) es la siguiente pieza pequeña de R2** una vez resuelta DEC-024; cierra la brecha de `FAC-006`/`COM-006` sin tocar posting ni activar contabilidad. Puede planificarse en paralelo si no compite con T-020.
+1. **No iniciar R2-12B** mientras ADR-014, ADR-015 y, para FX posting, DEC-022 no estén aprobados/resueltas. Implementar posting por outbox o por una vía no aprobada reproduciría el riesgo que ADR-009 prohíbe.
+2. **Para acercar G2, el siguiente desarrollo debería ser la brecha de caja/tesorería (T-020 residual, R2-14)**, previa autorización de alcance y DEC-025. Es un criterio explícito de release y no tiene sustituto en el plan actual. La importación de T-021 (R2-15) no debe esperar a R2-14: puede avanzar en paralelo cuando T-014/T-016/T-017 estén listos; solo el reporte de caja y los saldos de caja esperan R2-14.
+3. **R2-12A (captura monetaria) es la siguiente pieza pequeña de R2**; requiere autorización explícita del propietario del corte y DEC-024, no solo la resolución de DEC-024. Cierra la brecha de `FAC-006`/`COM-006` sin tocar posting ni activar contabilidad. Puede planificarse en paralelo si no compite con T-020.
 4. **R2-12B se trata como preparación R3** y se secuencia con T-024/T-025, no como requisito de G2.
-5. Si el propietario prefiere continuar primero con R2-12, la única parte no bloqueada por ADR-014 es R2-12A; no se debe ejecutar R2-12B ni marcar `CON-006`, `AC-CON-04`, `TES-010` o `AC-TES-05` como cumplidos.
+5. Si el propietario prefiere continuar primero con R2-12, la única parte que no depende de ADR-014/ADR-015 es R2-12A; aun así requiere autorización de alcance y DEC-024. No se debe ejecutar R2-12B ni marcar `CON-006`, `AC-CON-04`, `TES-010` o `AC-TES-05` como cumplidos.
 
 ## 12. Fuera de alcance de esta propuesta
 
@@ -311,6 +323,8 @@ Reglas de prueba: PostgreSQL real, `READ COMMITTED`, bloqueos con `TaskCompletio
 
 - [ADR-009 — Contabilización y cutover R2→R3](../decisions/ADR-009-accounting-and-cutover.md)
 - [ADR-014 — Frontera del posting contable y el outbox (propuesto)](../decisions/ADR-014-accounting-posting-and-outbox.md)
+- [ADR-015 — Eventos de dominio en proceso y participación transaccional de handlers (propuesto)](../decisions/ADR-015-in-process-domain-events.md)
+- [Verificación técnica del dispatcher en proceso](r2-12-dispatcher-feasibility.md)
 - [ADR-008 — Concurrencia por agregado](../decisions/ADR-008-concurrency-by-aggregate.md)
 - [ADR-010 — Precisión monetaria y multimoneda](../decisions/ADR-010-monetary-precision.md)
 - [R2 Execution Plan](r2-execution-plan.md)
@@ -321,4 +335,4 @@ Reglas de prueba: PostgreSQL real, `READ COMMITTED`, bloqueos con `TaskCompletio
 - [T-021 — Importación y reportes operativos](../../tasks/T-021-import-reports.md)
 - [T-022 — Preparar piloto y evidencia R2](../../tasks/T-022-r2-gate.md)
 - [T-023 — Validación contable](../../tasks/T-023-accounting-validation.md) y [T-024 — Posting y cierre](../../tasks/T-024-accounting-posting.md)
-- [Revisión documental — hallazgos F-24…F-30](../documentation-review.md)
+- [Revisión documental — hallazgos F-24…F-34](../documentation-review.md)
