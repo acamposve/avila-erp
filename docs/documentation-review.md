@@ -1,6 +1,6 @@
 # Revisión de consistencia documental — ÁVILA ERP
 
-**Versión:** 1.3 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
+**Versión:** 1.4 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25 · **Alcance:** línea base documental y seguimiento R2-12
 **Estado:** revisión viva; la línea base 2026-11-08 está cerrada; F-24…F-30 siguen pendientes de decisión, F-31…F-33 son correcciones documentales y F-34 registra una propuesta arquitectónica pendiente (ADR-015)
 
 ## 1. Propósito
@@ -183,6 +183,7 @@ Además, los **ADR-001…ADR-006** deben ratificarse formalmente en el consejo t
 | O-06 | La política de conflictos offline estaba implícita | Registrada como `DEC-017` |
 | O-07 | La base de comisiones estaba implícita | Registrada como `DEC-019` |
 | O-08 | El recosteo de inventario no estaba decidido | Registrado como `DEC-018` |
+| O-09 | El flujo de vendedor con descuento (rol `member`) exige un alcance de compañía, pero no hay endpoint público para asignar scopes; solo existe `AuthorizationService.AssignScopeAsync` | Definir si la asignación de scopes se expone en Administration o si los vendedores se provisionan antes de habilitar el flujo |
 
 ## 10. Recomendación de siguiente paso
 
@@ -220,3 +221,4 @@ Las verificaciones se ejecutaron con scripts locales de resolución de rutas y e
 | 1.1 | 2026-12-25 | Hallazgos F-24…F-30 y decisiones propuestas para R2-12, T-020 y T-021 |
 | 1.2 | 2026-12-25 | Revisión de consistencia: secuencia por alcance, dependencia T-021/T-020 y estados de módulos (F-31/F-32) |
 | 1.3 | 2026-12-25 | Separación dependencia técnica/autorización (F-33) y verificación del dispatcher con propuesta ADR-015 (F-34) |
+| 1.4 | 2026-12-25 | Observación O-09: brecha de asignación pública de scopes para vendedores |
