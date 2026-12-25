@@ -63,7 +63,7 @@ public sealed class PurchasingTests
                     "purchase-tax-setup"),
                 requester);
             await new ApprovalService(new AuthorizationService(), new AuditService())
-                .ConfigureRuleAsync(unit, requester, "purchasing.purchase_order", 1m);
+                .ConfigureRuleAsync(unit, requester, "purchasing.purchase_order", "VES", 1m);
             await unit.CommitAsync();
         }
 

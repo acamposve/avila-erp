@@ -122,12 +122,14 @@ public static class SalesApprovalTypes
 }
 
 public sealed record ConfigureDiscountPolicyCommand(
+    string Currency,
     decimal ThresholdAmount,
     string IdempotencyKey,
     string CorrelationId);
 
 public sealed record DiscountPolicyDto(
     string Type,
+    string Currency,
     decimal ThresholdAmount);
 
 public sealed record DecideDiscountApprovalCommand(

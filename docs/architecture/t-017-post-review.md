@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-25
 **Rama:** `fix/t-017-review`
-**Estado:** hallazgos verificados y correcciones habilitadas; T-017 sigue parcial. Las decisiones de producto pendientes se registran como propuesta.
+**Estado:** hallazgos verificados y correcciones habilitadas; T-017 sigue parcial. DEC-026 fue aprobada e implementada el 2026-12-25; la eliminación de `required_role` sigue sin autorización.
 
 ## 1. Contexto
 
@@ -23,33 +23,31 @@ El comportamiento actual coincide con la interpretación funcional propuesta:
 
 No se cambió esta autorización. La autoridad efectiva es el permiso `administration.approval.manage`, con bloqueo de autoaprobación; no el campo `RequiredRole` (ver §2.4).
 
-### 2.2 Umbrales y monedas: decisión requerida
+### 2.2 Umbrales y monedas: DEC-026 aprobada e implementada
 
-**Problema actual.** `platform.approval_rules` solo tiene un `ThresholdAmount` por `(tenant, type)`; no tiene moneda. `SalesOperationsModule` suma los descuentos en la moneda de la cotización y llama a `ApprovalService.RequiresApprovalAsync(unit, type, discountTotal)`; el servicio compara `amount >= rule.ThresholdAmount` sin moneda. Por tanto, un umbral configurado en VES se aplica numéricamente a una cotización en USD. El mismo servicio se usa en compras e inventario, que también manejan moneda.
+**Problema actual (estado previo).** `platform.approval_rules` tenía un `ThresholdAmount` por `(tenant, type)` sin moneda. `SalesOperationsModule` sumaba los descuentos en la moneda de la cotización y llamaba a `ApprovalService.RequiresApprovalAsync(unit, type, discountTotal)`; el servicio comparaba `amount >= rule.ThresholdAmount` sin moneda. Por tanto, un umbral configurado en VES se aplicaba numéricamente a una cotización en USD. El mismo servicio se usa en compras e inventario, que también manejan moneda.
 
-**Propuesta: `DEC-026` — umbrales de aprobación por moneda.** Está registrada como propuesta en [decisions/README.md](../decisions/README.md). No se implementa todavía.
+**Decisión: `DEC-026` aprobada el 2026-12-25.** Opción A: umbral independiente por moneda, tenant-wide. Ver [DEC-026](../decisions/DEC-026-approval-currency-thresholds.md).
 
-Opciones:
-
-| Opción | Descripción | Recomendación |
+| Opción | Descripción | Resultado |
 |---|---|---|
-| A. Umbral independiente por moneda, tenant-wide | `ApprovalRule` y `ApprovalRequest` incorporan `Currency`; la regla se busca por `(tenant, type, currency)`. No hay conversión. | **Recomendada** para el producto inicial |
-| B. Umbral por moneda y compañía | Añade `CompanyId` y una regla de precedencia company → tenant. | Diferir hasta que exista operación multiempresa real; hoy añade configuración sin resolver el problema de moneda |
-| C. Un umbral con conversión FX | Compara convertido a moneda funcional. | No viable sin política FX aprobada (`DEC-022` / `DEC-024`) y sin tasa trazable |
+| A. Umbral independiente por moneda, tenant-wide | `ApprovalRule` y `ApprovalRequest` incorporan `Currency`; la regla se busca por `(tenant, type, currency)`. No hay conversión. | **Aprobada** |
+| B. Umbral por moneda y compañía | Añade `CompanyId` y una regla de precedencia company → tenant. | Diferida; no se implementa |
+| C. Un umbral con conversión FX | Compara convertido a moneda funcional. | Rechazada; requeriría política FX aprobada (`DEC-022` / `DEC-024`) |
 
-Recomendación de implementación futura:
+Decisiones resueltas:
 
-- añadir `Currency` obligatorio a `ApprovalRule` y `ApprovalRequest`; unicidad `(tenant, type, currency)`;
-- `RequiresApprovalAsync`/`EnsureApprovedAsync` reciben la moneda y solo comparan importes de la misma moneda;
-- las llamadas de Sales, Purchasing e Inventory pasan la moneda del documento;
-- la configuración de política expone la moneda; el endpoint actual `PUT /api/v1/sales/discount-policy` cambia de contrato;
-- no usar conversion ni tipos de cambio en esta decisión.
+1. **Reglas existentes:** la migración no asigna VES, USD ni otra moneda por defecto. Las reglas existentes quedan con `currency IS NULL` e inactivas, identificadas como pendientes de configuración, y no se activan silenciosamente.
+2. **Moneda sin regla:** en cotizaciones, un descuento mayor a cero sin regla para la moneda falla cerrado; una cotización sin descuento no se bloquea. En compras e inventario se conserva la semántica previa de umbral opcional, no autorizada a cambiar por DEC-026.
+3. **Segmentación por compañía:** diferida; el tenant y la moneda delimitan la política.
 
-Decisiones pendientes dentro de la propuesta:
+Implementación:
 
-1. **Reglas existentes:** `required_role` es una columna legada sin efecto (ver §2.4); las reglas actuales no tienen moneda. Definir si se migran a una moneda elegida por el propietario, se desactivan o se aplica una regla de transición.
-2. **Moneda sin regla:** decidir si no hay umbral (semántica actual de ausencia de regla) o si se bloquea la cotización/operación hasta configurar la política. La opción recomendada para no abrir un bypass es fallar cerrado, pero requiere autorización.
-3. **Segmentación por compañía:** no se recomienda en la primera iteración; el producto inicial es de una sola ubicación y el tenant ya delimita la política.
+- `ApprovalRule` y `ApprovalRequest` incorporan `currency`; la unicidad de la regla es `(tenant, type, currency)`.
+- `ApprovalService` evalúa por moneda y devuelve `NotRequired`, `Required` o `RuleMissing`; las llamadas de Sales, Purchasing e Inventory pasan la moneda del documento.
+- La configuración de la política de descuentos expone la moneda; `PUT /api/v1/sales/discount-policy` cambia de contrato y su idempotencia incluye moneda y umbral.
+- La confirmación del pedido verifica que la solicitud corresponda al mismo tipo, importe y moneda que el descuento calculado por el servidor.
+- No se usan conversiones ni tipos de cambio.
 
 ### 2.3 Scopes de compañía: operación administrativa implementada
 
@@ -71,24 +69,25 @@ La operación pertenece a Administration por ruta y permiso; la implementación 
 
 ### 2.4 `RequiredRole`: sin efecto y configuración pública retirada
 
-`RequiredRole` no participa en `ApprovalService.ConfigureRuleAsync`, `RequestAsync`, `DecideAsync`, `EnsureApprovedAsync` ni `RequiresApprovalAsync`. La autorización de decisión es `Permissions.AdministrationApprovalManage`; el solicitante no puede aprobar su propia solicitud.
+`RequiredRole` no participa en `ApprovalService.ConfigureRuleAsync`, `RequestAsync`, `DecideAsync`, `EvaluateAsync` ni `EnsureApprovedAsync`. La autorización de decisión es `Permissions.AdministrationApprovalManage`; el solicitante no puede aprobar su propia solicitud. La auditoría completa y la recomendación están en [required-role-audit.md](required-role-audit.md).
 
 Corrección habilitada:
 
 - se retiró `RequiredRole` de `ConfigureDiscountPolicyCommand`, `DiscountPolicyDto` y del request/response de la política de descuentos;
 - `ApprovalService.ConfigureRuleAsync` ya no acepta ni registra un rol requerido;
 - se mantiene la columna `platform.approval_rules.required_role` como dato legado para evitar una migración destructiva no autorizada; no se lee ni se expone;
-- se recomienda una migración posterior para eliminar la columna, con autorización explícita del propietario. No se debe reutilizar el campo como segunda política de permisos.
+- la auditoría concluye que el campo es redundante y recomienda una migración posterior para eliminarlo, con autorización explícita del propietario; no se ejecutó ninguna migración destructiva. No se debe reutilizar el campo como segunda política de permisos.
 
-## 3. Decisiones que requieren autorización
+## 3. Decisiones resueltas y pendientes
 
-1. `DEC-026`: modelo de umbrales por moneda (opción A recomendada) y tratamiento de reglas sin moneda / monedas sin regla.
-2. Segmentación por compañía: recomendación de diferirla; confirmar.
-3. Autorización para una futura migración destructiva que elimine `platform.approval_rules.required_role`.
+1. `DEC-026`: **resuelta** el 2026-12-25 e implementada; ver [DEC-026](../decisions/DEC-026-approval-currency-thresholds.md).
+2. Segmentación por compañía: **diferida** por DEC-026; no se implementa en esta iteración.
+3. Eliminación de `platform.approval_rules.required_role`: **pendiente de autorización**. La auditoría recomienda retirarlo en una migración posterior; no se ejecutó.
 
 ## 4. Riesgos residuales
 
-- Mientras `DEC-026` no se resuelva, el umbral sigue comparando importes de monedas distintas; el riesgo es de política comercial, no de cálculo de impuestos.
+- Las reglas existentes de compras e inventario quedan pendientes de moneda. Como esos módulos conservan la semántica de umbral opcional, una operación sin regla puede seguir sin aprobación; cerrar esa brecha requiere una decisión adicional.
+- Una solicitud de descuento histórica con `currency IS NULL` no satisface la verificación de moneda; la cotización debe reconfigurarse bajo el modelo nuevo.
 - El flujo de vendedor requiere que un owner/admin asigne primero el scope de compañía; sin ese paso, un `member` no puede crear cotizaciones.
 - La operación administrativa de scopes usa una lectura de membresía de Identity separada de la UoW; no hay escritura cruzada de identidad. La validación de membresía puede quedar obsoleta si cambia el rol justo después de asignar el scope.
 - La columna legada `required_role` sigue existiendo aunque no tenga efecto.
@@ -102,5 +101,6 @@ Siguen pendientes de T-017: entregas, comisiones (`DEC-019`), devoluciones, prec
 - [sales-engine.md](sales-engine.md)
 - [security.md](security.md)
 - [documentation-review.md](../documentation-review.md)
-- [T-017](../tasks/T-017-sales.md)
-- [DEC-026](../decisions/README.md)
+- [T-017](../../tasks/T-017-sales.md)
+- [DEC-026](../decisions/DEC-026-approval-currency-thresholds.md)
+- [Auditoría de required_role](required-role-audit.md)

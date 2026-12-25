@@ -244,7 +244,7 @@ flowchart LR
 | BR-021 | Todo movimiento de inventario pertenece a una empresa y almacén válidos. | Constraint |
 | BR-022 | Las reservas se liberan al cancelar o facturar el documento que las originó. | Prueba de flujo |
 | BR-023 | Un pedido que excede el límite de crédito requiere aprobación con permiso. | Prueba |
-| BR-024 | Un descuento superior al umbral requiere aprobación registrada. | Prueba |
+| BR-024 | Un descuento superior al umbral de su moneda requiere aprobación registrada. | Prueba |
 | BR-025 | La comisión se acumula al facturar y se revierte con la nota de crédito. | Prueba |
 | BR-026 | La factura de compra se valida contra orden y recepción con tolerancia configurable. | Prueba de tres vías |
 | BR-027 | La aplicación de un pago no puede exceder el saldo de la partida. | Prueba de concurrencia |

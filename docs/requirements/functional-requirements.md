@@ -66,7 +66,7 @@
 | ADM-017 | Planes, límites y bloqueo controlado al exceder cuota | R1 | M | AC-PLT-01 | Confirmado |
 | ADM-018 | Feature flags por plan y organización | R1 | S | AC-PLT-01 | Confirmado |
 | ADM-019 | Preferencias de idioma, zona horaria, moneda y formato | R1 | S | AC-ADM-01 | Confirmado |
-| ADM-020 | Flujos de aprobación configurables por tipo y monto | R1 | M | AC-VEN-02 | Confirmado |
+| ADM-020 | Flujos de aprobación configurables por tipo, moneda y monto | R1 | M | AC-VEN-02 | Confirmado |
 | ADM-021 | SSO y aprovisionamiento SCIM para clientes enterprise | R6 | C | AC-SEC-02 | Pendiente decisión |
 
 ## 5. Inventario (`INV`)
@@ -95,7 +95,7 @@
 | VEN-001 | Cotizaciones con vigencia, versiones y conversión a pedido | R2 | M | AC-VEN-01 | Confirmado |
 | VEN-002 | Pedidos con reserva de stock y seguimiento de entrega | R2 | M | AC-VEN-01 | Confirmado |
 | VEN-003 | Listas de precios y resolución de precio en servidor | R2 | M | AC-VEN-02 | Confirmado |
-| VEN-004 | Descuentos con umbral y aprobación registrada | R2 | M | AC-VEN-02 | Confirmado |
+| VEN-004 | Descuentos con umbral por moneda y aprobación registrada | R2 | M | AC-VEN-02 | Confirmado |
 | VEN-005 | Vendedores, metas y comisiones | R2 | S | AC-VEN-03 | Confirmado |
 | VEN-006 | Facturación desde pedido o nota de entrega | R2 | M | AC-VEN-04 | Confirmado |
 | VEN-007 | Notas de crédito y débito comerciales | R2 | M | AC-VEN-04 | Confirmado |
@@ -110,7 +110,7 @@
 | ID | Requisito | Rel. | Prio. | AC | Estado |
 |---|---|---|---|---|---|
 | COM-001 | Proveedores con condiciones comerciales y datos de retención | R2 | M | AC-COM-01 | Confirmado |
-| COM-002 | Órdenes de compra con aprobación por umbral | R2 | M | AC-COM-01 | Confirmado |
+| COM-002 | Órdenes de compra con aprobación por umbral en su moneda | R2 | M | AC-COM-01 | Confirmado |
 | COM-003 | Recepciones parciales y totales contra orden | R2 | M | AC-COM-02 | Confirmado |
 | COM-004 | Factura de compra con validación de tres vías | R2 | M | AC-COM-02 | Confirmado |
 | COM-005 | Devoluciones a proveedor con salida de inventario | R2 | S | AC-COM-03 | Confirmado |

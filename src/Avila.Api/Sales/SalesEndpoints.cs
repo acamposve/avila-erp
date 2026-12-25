@@ -56,6 +56,7 @@ public sealed record AssignCustomerPriceListRequest(
     Guid PriceListId);
 
 public sealed record ConfigureDiscountPolicyRequest(
+    string Currency,
     decimal ThresholdAmount);
 
 public sealed record DecideDiscountApprovalRequest(
@@ -376,7 +377,7 @@ public static class SalesEndpoints
         {
             var dto = await module.ConfigureDiscountPolicyAsync(
                 Unit(context),
-                new ConfigureDiscountPolicyCommand(request.ThresholdAmount, idempotencyKey, context.TraceIdentifier),
+                new ConfigureDiscountPolicyCommand(request.Currency, request.ThresholdAmount, idempotencyKey, context.TraceIdentifier),
                 principal,
                 cancellationToken);
             return Results.Ok(dto);

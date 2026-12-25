@@ -145,11 +145,21 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
             && !RolePermissions.Allows(actor.Role, Permissions.AdministrationApprovalManage))
         {
             var approvals = new ApprovalService(new AuthorizationService(), new AuditService());
-            if (await approvals.RequiresApprovalAsync(
-                    unitOfWork,
-                    SalesApprovalTypes.QuoteDiscount,
-                    discountTotal,
-                    cancellationToken))
+            var evaluation = await approvals.EvaluateAsync(
+                unitOfWork,
+                SalesApprovalTypes.QuoteDiscount,
+                discountTotal,
+                currency,
+                cancellationToken);
+            if (evaluation == ApprovalEvaluation.RuleMissing)
+            {
+                // DEC-026: without an explicit rule for the quote currency the
+                // discount cannot be evaluated, so fail closed instead of
+                // applying it or guessing a threshold from another currency.
+                throw new DomainException("SALES_DISCOUNT_POLICY_NOT_CONFIGURED");
+            }
+
+            if (evaluation == ApprovalEvaluation.Required)
             {
                 approvalRequestId = await approvals.RequestAsync(
                     unitOfWork,
@@ -157,6 +167,7 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
                     SalesApprovalTypes.QuoteDiscount,
                     quoteId,
                     discountTotal,
+                    currency,
                     "Discount above configured threshold",
                     cancellationToken);
             }
@@ -289,9 +300,13 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
         if (quote.DiscountApprovalRequestId.HasValue)
         {
             var approvals = new ApprovalService(new AuthorizationService(), new AuditService());
+            var discountTotal = quote.Lines.Sum(x => x.DiscountAmount);
             await approvals.EnsureRequestApprovedAsync(
                 unitOfWork,
                 quote.DiscountApprovalRequestId.Value,
+                SalesApprovalTypes.QuoteDiscount,
+                discountTotal,
+                quote.Currency,
                 cancellationToken);
         }
 
@@ -1038,9 +1053,14 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
         SessionPrincipal actor,
         CancellationToken cancellationToken = default)
     {
-        if (command.ThresholdAmount < 0m
-            || string.IsNullOrWhiteSpace(command.IdempotencyKey)
+        if (string.IsNullOrWhiteSpace(command.IdempotencyKey)
             || string.IsNullOrWhiteSpace(command.CorrelationId))
+        {
+            throw new DomainException("SALES_DISCOUNT_POLICY_INVALID");
+        }
+
+        var currency = SalesMath.NormalizeCurrency(command.Currency);
+        if (command.ThresholdAmount < 0m)
         {
             throw new DomainException("SALES_DISCOUNT_POLICY_INVALID");
         }
@@ -1056,7 +1076,7 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
             unitOfWork,
             command.IdempotencyKey,
             "sales.discount_policy.configure",
-            IdempotencyService.HashRequest(new { threshold }),
+            IdempotencyService.HashRequest(new { currency, threshold }),
             cancellationToken);
         if (lease.IsReplay)
         {
@@ -1067,9 +1087,10 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
             unitOfWork,
             actor,
             SalesApprovalTypes.QuoteDiscount,
+            currency,
             threshold,
             cancellationToken);
-        var dto = new DiscountPolicyDto(SalesApprovalTypes.QuoteDiscount, threshold);
+        var dto = new DiscountPolicyDto(SalesApprovalTypes.QuoteDiscount, currency, threshold);
         await IdempotencyService.CompleteAsync(unitOfWork, lease, dto, 200, cancellationToken);
         return dto;
     }

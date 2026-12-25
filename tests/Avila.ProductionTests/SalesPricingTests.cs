@@ -7,6 +7,7 @@ using Avila.Modules.Sales.Contracts;
 using Avila.Platform.Approvals;
 using Avila.Platform.Authorization;
 using Avila.Platform.Exporting;
+using Avila.Platform.Idempotency;
 using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Avila.SharedKernel;
@@ -221,7 +222,7 @@ public sealed class SalesPricingTests
         {
             await setup.Sales.ConfigureDiscountPolicyAsync(
                 unit,
-                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
+                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
                 owner);
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
@@ -304,7 +305,7 @@ public sealed class SalesPricingTests
         {
             await setup.Sales.ConfigureDiscountPolicyAsync(
                 unit,
-                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
+                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
                 owner);
             await new AccessScopeAdministrationService(
                     new AuthorizationService(),
@@ -360,7 +361,7 @@ public sealed class SalesPricingTests
         {
             await setup.Sales.ConfigureDiscountPolicyAsync(
                 unit,
-                new ConfigureDiscountPolicyCommand(10m, "discount-policy", "discount-policy"),
+                new ConfigureDiscountPolicyCommand("VES", 10m, "discount-policy", "discount-policy"),
                 owner);
             await unit.CommitAsync();
         }
@@ -375,6 +376,197 @@ public sealed class SalesPricingTests
             Assert.Null(quote.DiscountApprovalStatus);
             await unit.CommitAsync();
         }
+    }
+
+
+    [Fact]
+    public async Task Currency_rules_use_independent_thresholds_without_fx()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = Owner(tenant);
+        var member = new SessionPrincipal(Guid.NewGuid(), tenant, "currency-member@example.test", "member");
+        var setup = await SetupAsync(tenant);
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-ves", "policy-ves"),
+                owner);
+            await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("USD", 50m, "policy-usd", "policy-usd"),
+                owner);
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unit,
+                    owner,
+                    member.UserId,
+                    setup.CompanyId,
+                    "currency-member-scope",
+                    "currency-member-scope");
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            var vesAbove = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 20m, "ves-above"),
+                member);
+            Assert.Equal("pending", vesAbove.DiscountApprovalStatus);
+            Assert.NotNull(vesAbove.DiscountApprovalRequestId);
+
+            var vesBelow = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 5m, "ves-below"),
+                member);
+            Assert.Null(vesBelow.DiscountApprovalRequestId);
+
+            var usdBelow = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 20m, "usd-below", currency: "USD"),
+                member);
+            Assert.Null(usdBelow.DiscountApprovalRequestId);
+
+            var usdAbove = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 60m, "usd-above", currency: "USD"),
+                member);
+            Assert.Equal("pending", usdAbove.DiscountApprovalStatus);
+            Assert.NotNull(usdAbove.DiscountApprovalRequestId);
+            await unit.CommitAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Missing_currency_rule_blocks_discounted_quote_but_not_plain_quote()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = Owner(tenant);
+        var member = new SessionPrincipal(Guid.NewGuid(), tenant, "no-policy@example.test", "member");
+        var setup = await SetupAsync(tenant);
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unit,
+                    owner,
+                    member.UserId,
+                    setup.CompanyId,
+                    "no-policy-member-scope",
+                    "no-policy-member-scope");
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            var plain = await setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 0m, "no-discount"),
+                member);
+            Assert.Null(plain.DiscountApprovalRequestId);
+            Assert.Null(plain.DiscountApprovalStatus);
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            var exception = await Assert.ThrowsAsync<DomainException>(() => setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 20m, "missing-rule-discount"),
+                member));
+            Assert.Equal("SALES_DISCOUNT_POLICY_NOT_CONFIGURED", exception.Message);
+            await unit.RollbackAsync();
+        }
+
+        Assert.Equal(1, await CountQuotesAsync(tenant));
+    }
+
+    [Fact]
+    public async Task Rule_for_another_currency_does_not_authorize_discounted_quote()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = Owner(tenant);
+        var member = new SessionPrincipal(Guid.NewGuid(), tenant, "other-currency@example.test", "member");
+        var setup = await SetupAsync(tenant);
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-ves-only", "policy-ves-only"),
+                owner);
+            await new AccessScopeAdministrationService(
+                    new AuthorizationService(),
+                    new AuditService())
+                .AssignCompanyScopeAsync(
+                    unit,
+                    owner,
+                    member.UserId,
+                    setup.CompanyId,
+                    "other-currency-member-scope",
+                    "other-currency-member-scope");
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            var exception = await Assert.ThrowsAsync<DomainException>(() => setup.Sales.CreateQuoteAsync(
+                unit,
+                QuoteCommand(setup, setup.CustomerPartyId, 2m, 20m, "usd-without-rule", currency: "USD"),
+                member));
+            Assert.Equal("SALES_DISCOUNT_POLICY_NOT_CONFIGURED", exception.Message);
+            await unit.RollbackAsync();
+        }
+
+        Assert.Equal(0, await CountQuotesAsync(tenant));
+    }
+
+    [Fact]
+    public async Task Discount_policy_configuration_is_idempotent_per_currency()
+    {
+        var tenant = Guid.NewGuid();
+        var owner = Owner(tenant);
+        var setup = await SetupAsync(tenant);
+        DiscountPolicyDto first;
+        DiscountPolicyDto replay;
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            first = await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-idempotent", "policy-idempotent"),
+                owner);
+            await unit.CommitAsync();
+        }
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            replay = await setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("VES", 10m, "policy-idempotent", "policy-idempotent"),
+                owner);
+        }
+
+        Assert.Equal(first, replay);
+        Assert.Equal("VES", replay.Currency);
+
+        await using (var unit = await BeginAsync(tenant))
+        {
+            await Assert.ThrowsAsync<IdempotencyConflictException>(() => setup.Sales.ConfigureDiscountPolicyAsync(
+                unit,
+                new ConfigureDiscountPolicyCommand("USD", 10m, "policy-idempotent", "policy-idempotent"),
+                owner));
+            await unit.RollbackAsync();
+        }
+
+        Assert.Equal(1, await CountApprovalRulesAsync(tenant, SalesApprovalTypes.QuoteDiscount));
     }
 
     private async Task<SalesSetup> SetupAsync(Guid tenant)
@@ -471,12 +663,13 @@ public sealed class SalesPricingTests
         decimal quantity,
         decimal discount,
         string key,
-        DateTimeOffset? taxPoint = null)
+        DateTimeOffset? taxPoint = null,
+        string currency = "VES")
         => new(
             setup.CompanyId,
             partyId,
             setup.WarehouseId,
-            "VES",
+            currency,
             taxPoint ?? February,
             [new SalesQuoteLineInput(
                 1,
@@ -488,6 +681,29 @@ public sealed class SalesPricingTests
                 [new TaxRuleSelection("VAT", "VAT")])],
             key,
             $"quote-{key}");
+
+    private async Task<long> CountQuotesAsync(Guid tenant)
+    {
+        await using var connection = new NpgsqlConnection(_fixture.AdminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            "SELECT COUNT(*) FROM sales.quotes WHERE tenant_id = @tenant",
+            connection);
+        command.Parameters.AddWithValue("tenant", tenant);
+        return (long)(await command.ExecuteScalarAsync() ?? 0L);
+    }
+
+    private async Task<long> CountApprovalRulesAsync(Guid tenant, string type)
+    {
+        await using var connection = new NpgsqlConnection(_fixture.AdminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            "SELECT COUNT(*) FROM platform.approval_rules WHERE tenant_id = @tenant AND type = @type",
+            connection);
+        command.Parameters.AddWithValue("tenant", tenant);
+        command.Parameters.AddWithValue("type", type);
+        return (long)(await command.ExecuteScalarAsync() ?? 0L);
+    }
 
     private async Task<List<string>> AuditActionsAsync(Guid tenant)
     {

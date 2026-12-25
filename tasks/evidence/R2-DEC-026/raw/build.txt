@@ -1,0 +1,28 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Avila.SharedKernel -> /home/alexcampos/projects/avila-erp/src/Avila.SharedKernel/bin/Release/net10.0/Avila.SharedKernel.dll
+  Avila.Spike -> /home/alexcampos/projects/avila-erp/src/Avila.Spike/bin/Release/net10.0/Avila.Spike.dll
+  Avila.IntegrationTests -> /home/alexcampos/projects/avila-erp/tests/Avila.IntegrationTests/bin/Release/net10.0/Avila.IntegrationTests.dll
+  Avila.Platform -> /home/alexcampos/projects/avila-erp/src/Avila.Platform/bin/Release/net10.0/Avila.Platform.dll
+  Avila.Modules.Inventory.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Inventory/Avila.Modules.Inventory.Contracts/bin/Release/net10.0/Avila.Modules.Inventory.Contracts.dll
+  Avila.Modules.Purchasing.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Purchasing/Avila.Modules.Purchasing.Contracts/bin/Release/net10.0/Avila.Modules.Purchasing.Contracts.dll
+  Avila.Modules.Billing.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Billing/Avila.Modules.Billing.Contracts/bin/Release/net10.0/Avila.Modules.Billing.Contracts.dll
+  Avila.Modules.Administration.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Administration/Avila.Modules.Administration.Contracts/bin/Release/net10.0/Avila.Modules.Administration.Contracts.dll
+  Avila.Modules.Ledger.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Ledger/Avila.Modules.Ledger.Contracts/bin/Release/net10.0/Avila.Modules.Ledger.Contracts.dll
+  Avila.Modules.Administration -> /home/alexcampos/projects/avila-erp/src/Modules/Administration/Avila.Modules.Administration/bin/Release/net10.0/Avila.Modules.Administration.dll
+  Avila.Modules.Billing -> /home/alexcampos/projects/avila-erp/src/Modules/Billing/Avila.Modules.Billing/bin/Release/net10.0/Avila.Modules.Billing.dll
+  Avila.Modules.Sales.Contracts -> /home/alexcampos/projects/avila-erp/src/Modules/Sales/Avila.Modules.Sales.Contracts/bin/Release/net10.0/Avila.Modules.Sales.Contracts.dll
+  Avila.Modules.Sales -> /home/alexcampos/projects/avila-erp/src/Modules/Sales/Avila.Modules.Sales/bin/Release/net10.0/Avila.Modules.Sales.dll
+  Avila.Modules.Ledger -> /home/alexcampos/projects/avila-erp/src/Modules/Ledger/Avila.Modules.Ledger/bin/Release/net10.0/Avila.Modules.Ledger.dll
+  Avila.Modules.Purchasing -> /home/alexcampos/projects/avila-erp/src/Modules/Purchasing/Avila.Modules.Purchasing/bin/Release/net10.0/Avila.Modules.Purchasing.dll
+  Avila.Modules.Inventory -> /home/alexcampos/projects/avila-erp/src/Modules/Inventory/Avila.Modules.Inventory/bin/Release/net10.0/Avila.Modules.Inventory.dll
+  Avila.Application -> /home/alexcampos/projects/avila-erp/src/Avila.Application/bin/Release/net10.0/Avila.Application.dll
+  Avila.Api -> /home/alexcampos/projects/avila-erp/src/Avila.Api/bin/Release/net10.0/Avila.Api.dll
+  Avila.UnitTests -> /home/alexcampos/projects/avila-erp/tests/Avila.UnitTests/bin/Release/net10.0/Avila.UnitTests.dll
+  Avila.ProductionTests -> /home/alexcampos/projects/avila-erp/tests/Avila.ProductionTests/bin/Release/net10.0/Avila.ProductionTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:35.48

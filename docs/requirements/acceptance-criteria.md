@@ -40,7 +40,7 @@ Cada criterio es verificable y está asociado a requisitos en [functional-requir
 | ID | Dado | Cuando | Entonces | Verificación |
 |---|---|---|---|---|
 | AC-VEN-01 | Una cotización vigente | Se convierte en pedido | Se conservan líneas, precios y cliente; se reserva stock y se registra el vínculo | Integración |
-| AC-VEN-02 | Un descuento superior al umbral | Un vendedor sin permiso lo aplica | El sistema exige aprobación; sin ella no se confirma y queda registro | Prueba de flujo |
+| AC-VEN-02 | Un descuento superior al umbral de su moneda | Un vendedor sin permiso lo aplica | El sistema exige aprobación; sin regla para la moneda no se aplica el descuento; sin aprobación no se confirma y queda registro | Prueba de flujo |
 | AC-VEN-03 | Un cliente con límite de crédito y saldo | Se confirma un pedido que excede el límite | Se bloquea o requiere aprobación; la comisión se calcula sobre la base correcta | Prueba de dominio |
 | AC-VEN-04 | Una factura emitida | Se registra una devolución total | Se genera nota de crédito, se revierte la comisión, reingresa el stock y se actualiza la cartera | Integración E2E |
 
@@ -48,7 +48,7 @@ Cada criterio es verificable y está asociado a requisitos en [functional-requir
 
 | ID | Dado | Cuando | Entonces | Verificación |
 |---|---|---|---|---|
-| AC-COM-01 | Una orden de compra sobre el umbral | Se intenta confirmar sin aprobación | Se bloquea y se notifica al aprobador | Prueba de flujo |
+| AC-COM-01 | Una orden de compra sobre el umbral de su moneda | Se intenta confirmar sin aprobación | Se bloquea y se notifica al aprobador | Prueba de flujo |
 | AC-COM-02 | Una orden por 100 y recepción por 100 | Llega factura por 105 con tolerancia 2 % | Se marca diferencia, se bloquea el registro automático y se permite excepción aprobada | Prueba de tres vías |
 | AC-COM-03 | Una compra en divisas | Se registra la factura | Se guarda moneda, tasa, fuente y fecha; el costo en moneda funcional es trazable | Prueba de dominio |
 

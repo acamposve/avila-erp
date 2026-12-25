@@ -240,7 +240,7 @@ public sealed class InventoryOperationsTests
         await using (var unit = await BeginAsync(tenant))
         {
             await new ApprovalService(new AuthorizationService(), new AuditService())
-                .ConfigureRuleAsync(unit, requester, "inventory.adjustment", 1m);
+                .ConfigureRuleAsync(unit, requester, "inventory.adjustment", "VES", 1m);
             await unit.CommitAsync();
         }
 

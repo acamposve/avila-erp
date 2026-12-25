@@ -75,6 +75,11 @@ namespace Avila.Platform.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
                     b.Property<DateTimeOffset?>("DecidedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("decided_at");
@@ -114,7 +119,7 @@ namespace Avila.Platform.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "Type", "EntityId", "Status");
+                    b.HasIndex("TenantId", "Type", "EntityId", "Currency", "Status");
 
                     b.ToTable("approval_requests", "platform");
                 });
@@ -129,6 +134,11 @@ namespace Avila.Platform.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -158,9 +168,17 @@ namespace Avila.Platform.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId", "Type")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("currency IS NULL");
 
-                    b.ToTable("approval_rules", "platform");
+                    b.HasIndex("TenantId", "Type", "Currency")
+                        .IsUnique()
+                        .HasFilter("currency IS NOT NULL");
+
+                    b.ToTable("approval_rules", "platform", t =>
+                        {
+                            t.HasCheckConstraint("ck_approval_rules_currency", "(currency IS NULL AND NOT is_active) OR (currency IS NOT NULL AND currency ~ '^[A-Z]{3}$')");
+                        });
                 });
 
             modelBuilder.Entity("Avila.Platform.Persistence.AuditEvent", b =>
