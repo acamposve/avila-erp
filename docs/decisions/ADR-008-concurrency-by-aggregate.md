@@ -1,10 +1,13 @@
 # ADR-008 — Concurrencia por agregado
 
-- **Estado:** **Aceptado** — aprobación técnica 2026-11-08. Implementación y verificación pendientes.
+- **Estado:** **Aceptado** — aprobación técnica 2026-11-08. Implementación y verificación pendientes. **Enmienda de idempotencia 2026-12-25 propuesta (ver §9).**
 - **Fecha:** 2026-11-08
 - **Decisores propuestos:** Arquitectura, Backend, DBA, Contabilidad (para efectos financieros)
 - **Complementa:** ADR-006 (numeración), ADR-004 (dinero). **No modifica** los ADR originales.
+- **Relacionado con:** [ADR-016](ADR-016-currency-recognition-and-commercial-admission.md) (propuesto) y su enmienda de idempotencia.
 - **Hallazgos que aborda:** `AUD-P1-01`, `AUD-P1-02`, `AUD-P1-07`, `AUD-P2-12`, `AUD-P2-13`, `AUD-P2-14`.
+
+> **Enmienda 2026-12-25 — idempotencia transaccional.** La sección §2.7 se corrige para reflejar la reserva y los efectos dentro de la misma transacción. El texto anterior describía `platform.idempotency_records`, `expires_at` y un job de expiración. La enmienda formal está en §9 y su relación arquitectónica en [ADR-016](ADR-016-currency-recognition-and-commercial-admission.md). El resto del ADR se conserva.
 
 ---
 
@@ -183,27 +186,32 @@ El lock se adquiere después de crear la fila con `INSERT ... ON CONFLICT DO NOT
 
 ### 2.7 Idempotencia de operaciones en vuelo
 
+> **Enmienda 2026-12-25:** esta sección se corrige para reflejar la reserva y los efectos dentro de la misma transacción. El texto anterior preveía `platform.idempotency_records`, `expires_at` y un job de expiración; ver §9. La tabla productiva es `platform.idempotency_keys`.
+
 #### Problema
 
 La tabla de idempotencia no define qué pasa si dos solicitudes con la misma clave llegan simultáneamente. Si la segunda no ve la primera (aún no commiteada), puede duplicar el efecto.
 
 #### Decisión propuesta
 
-1. La clave se inserta **al inicio de la misma transacción** del comando:
+1. La clave se inserta **al inicio de la misma transacción** del comando, que se abre explícitamente con `READ COMMITTED`:
 
 ```sql
-INSERT INTO platform.idempotency_records
-  (tenant_id, idempotency_key, operation, request_hash, status, created_at, expires_at)
-VALUES (:tenant, :key, :operation, :hash, 'in_progress', now(), now() + interval '24 hours');
+INSERT INTO platform.idempotency_keys
+  (id, tenant_id, key, operation, request_hash, status, created_at)
+VALUES (:id, :tenant, :key, :operation, :hash, 'in_progress', now())
+ON CONFLICT (tenant_id, operation, key) DO NOTHING;
 ```
 
-2. La PK `(tenant_id, idempotency_key, operation)` serializa a los competidores. El segundo `INSERT` espera a que el primero confirme o revierta:
-   - si el primero **commitea**, el segundo recibe `23505`; hace `ROLLBACK`, lee el registro completado y devuelve la misma respuesta;
-   - si el primero **revierte**, el segundo inserta y ejecuta su propia operación.
-3. Antes de ejecutar el comando se valida `request_hash`; una clave reutilizada con otro cuerpo devuelve 409.
-4. Al completar, se actualiza el registro a `completed` con `status_code` y cuerpo de respuesta (o referencia si es grande), en la misma transacción.
-5. Si el primer proceso queda colgado, `lock_timeout`/`statement_timeout` lo interrumpe; el registro queda `in_progress` y un job lo marca `expired`. Una solicitud con `in_progress` vencido puede reintentar.
+2. El índice único `(tenant_id, operation, key)` serializa a los competidores. El segundo `INSERT` espera a que el primero confirme o revierta:
+   - si el primero **confirma**, el segundo no inserta y relee la fila; si está completada, devuelve la misma respuesta o el conflicto de hash;
+   - si el primero **revierte**, el segundo inserta y ejecuta su propia operación;
+   - si la espera agota `lock_timeout`, la segunda transacción se revierte y no crea una reserva.
+3. Antes de ejecutar los efectos se valida `request_hash`; una clave reutilizada con otro cuerpo devuelve 409. Un replay completado no vuelve a validar la admisión comercial, conforme a ADR-016.
+4. Al completar, se actualiza la reserva a `completed` con `status_code` y cuerpo de respuesta (o referencia si es grande), en la misma transacción y antes del commit.
+5. Si el primer proceso falla, se cancela o excede un timeout, la transacción se revierte y la reserva desaparece con ella. No queda un registro `in_progress` que expirar y no se requiere un job de limpieza ni recuperación de reservas huérfanas. Una fila `in_progress` confirmada solo sería posible si se confirmara la reserva antes de los efectos; es una anomalía defensiva, no un estado normal.
 6. No se usa una tabla de idempotencia separada con “insertar y luego actualizar fuera de la transacción”: eso rompe la atomicidad.
+7. No se confirma la reserva antes de los efectos ni se introduce expiración, recuperación o commit anticipado para cumplir el texto anterior.
 
 #### Consecuencia
 
@@ -306,5 +314,27 @@ stateDiagram-v2
 
 - [Auditoría independiente](../architecture/independent-architecture-audit.md)
 - [Plan de hardening](../architecture/architecture-hardening-plan.md)
-- [ADR-006](ADR-006-document-numbering.md), [ADR-007](ADR-007-transaction-and-tenant-context.md), [ADR-009](ADR-009-accounting-and-cutover.md)
+- [ADR-006](ADR-006-document-numbering.md), [ADR-007](ADR-007-transaction-and-tenant-context.md), [ADR-009](ADR-009-accounting-and-cutover.md), [ADR-016](ADR-016-currency-recognition-and-commercial-admission.md)
 - [inventory.md](../domain/inventory.md), [treasury.md](../domain/treasury.md), [sales.md](../domain/sales.md), [accounting.md](../domain/accounting.md)
+
+## 9. Enmienda 2026-12-25 — idempotencia transaccional
+
+- **Estado de la enmienda:** Propuesta — pendiente de aprobación de Arquitectura.
+- **Relación arquitectónica:** [ADR-016](ADR-016-currency-recognition-and-commercial-admission.md).
+- **Alcance:** únicamente la semántica de idempotencia de §2.7; no cambia las demás decisiones de concurrencia de este ADR.
+
+El texto anterior de §2.7 se basaba en una tabla `platform.idempotency_records` con `expires_at` y en un job que marcaba como `expired` las reservas abandonadas. La implementación productiva usa `platform.idempotency_keys` y mantiene la reserva dentro de la misma transacción que los efectos. Por eso el texto anterior contradice el modelo implementado y el aprobado en ADR-016.
+
+Esta enmienda establece:
+
+1. La reserva se inserta dentro de la misma transacción que los efectos.
+2. La fila se actualiza a `completed` antes del commit.
+3. Si la transacción revierte, la reserva desaparece.
+4. No se requiere un job de expiración ni recuperación automática de reservas huérfanas.
+5. Una fila `in_progress` confirmada es una anomalía defensiva, no un estado normal.
+6. La tabla productiva es `platform.idempotency_keys`.
+7. `platform.idempotency_records` corresponde al diseño anterior del spike.
+8. La columna `expires_at` no existe en la tabla productiva actual.
+9. No se debe implementar expiración, recuperación ni commit anticipado para cumplir el texto anterior.
+
+El requisito de que el `IUnitOfWork` impida confirmar una transacción con reservas de idempotencia incompletas, las pruebas de rollback y reservas múltiples, la prueba de arquitectura contra commits directos de la transacción cruda y el tratamiento de timeouts y reintentos quedan registrados en la [tarea de implementación T-038](../../tasks/T-038-idempotency-commit-guard.md). Esta enmienda no autoriza su ejecución.

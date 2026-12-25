@@ -1,6 +1,6 @@
 # Decisiones de arquitectura y decisiones abiertas
 
-**Versión:** 1.6 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
+**Versión:** 1.7 · **Fecha:** 2026-11-08 · **Actualización:** 2026-12-25
 
 ## 1. Architecture Decision Records (ADR)
 
@@ -13,7 +13,7 @@
 | [ADR-005](ADR-005-transactional-outbox.md) | Transactional outbox e inbox | Aceptado | Eventos, integraciones y confiabilidad |
 | [ADR-006](ADR-006-document-numbering.md) | Numeración documental segura y concurrente | Aceptado | Comprobantes fiscales y documentos internos |
 | [ADR-007](ADR-007-transaction-and-tenant-context.md) | Modelo transaccional y contexto de tenant | Aceptado técnicamente (2026-11-08) | UoW, pooling, RLS de negocio y `platform` |
-| [ADR-008](ADR-008-concurrency-by-aggregate.md) | Concurrencia por agregado | Aceptado técnicamente (2026-11-08) | Stock, pagos, crédito, numeración, cierre |
+| [ADR-008](ADR-008-concurrency-by-aggregate.md) | Concurrencia por agregado | Aceptado técnicamente (2026-11-08); enmienda de idempotencia 2026-12-25 propuesta (§9) | Stock, pagos, crédito, numeración, cierre |
 | [ADR-009](ADR-009-accounting-and-cutover.md) | Contabilización y cutover R2→R3 | Aceptado técnicamente; validación contable pendiente | Posting, outbox, apertura y conciliación |
 | [ADR-010](ADR-010-monetary-precision.md) | Precisión monetaria y multimoneda | Aceptado; complementa ADR-004 | Importes, tasas, redondeo y moneda base/transaccional |
 | [ADR-011](ADR-011-immutable-audit.md) | Auditoría inmutable, consulta y retención | Aceptado | Hash chain, auditoría, exportación y retención |
@@ -21,8 +21,11 @@
 | [ADR-013](ADR-013-topology-operations.md) | Topología, operación y telemetría | Aceptado | DigitalOcean/nyc3, read-replica readiness, OTel/Prometheus |
 | [ADR-014](ADR-014-accounting-posting-and-outbox.md) | Frontera del posting contable y el outbox (aclaración de ADR-009) | **Propuesto — pendiente de aprobación** | Posting síncrono, outbox post-commit, R2-12B |
 | [ADR-015](ADR-015-in-process-domain-events.md) | Eventos de dominio en proceso y participación transaccional de handlers | **Propuesto — pendiente de aprobación** | Infraestructura del dispatcher, participante sin commit, R2-12B |
+| [ADR-016](ADR-016-currency-recognition-and-commercial-admission.md) | Separación entre reconocimiento ISO 4217 y admisión comercial de monedas | **Propuesto — pendiente de aprobación** | Reconocimiento vs. admisión; allowlist global; idempotencia y compatibilidad histórica |
 
 Los ADR se aprueban por el responsable de arquitectura. Un agente de IA **no** puede aprobar ni reemplazar un ADR; solo proponerlo.
+
+ADR-016 propone la separación entre reconocimiento y admisión comercial y corrige explícitamente §2.7 de ADR-008 mediante una enmienda formal. La aprobación de ADR-016 no aprueba D1, D2 ni D1-inventario. DEC-027 (registro de las decisiones de producto) y DEC-028 (precisión monetaria) son referencias propuestas y no se crean con este ADR.
 
 > **Aprobación de hardening:** las decisiones `D-01`…`D-18` del [plan de hardening](../architecture/architecture-hardening-plan.md) fueron aprobadas técnicamente el 2026-11-08. `D-02`, `D-03` y `D-14` mantienen validación contable externa antes de R3; `D-04` y `D-09` se reflejan en roadmap y numeración. La aprobación no cierra los P1: faltan implementación y pruebas.
 
@@ -115,6 +118,6 @@ Estas resoluciones se conservan como histórico. El baseline vigente es el de 2.
 - `DEC-010`, `DEC-013`, `DEC-017` bloquean R4.
 - `DEC-011`, `DEC-014` bloquean R5.
 - `DEC-015`, `DEC-016` bloquean R6 y la publicación.
-- `ADR-014`, `ADR-015` y `DEC-022`…`DEC-025` son **propuestas**, no decisiones aprobadas. Afectan a R2-12B (ADR-014/ADR-015), FX (DEC-022), cambios del plan y autorización de alcance (DEC-023), moneda funcional/R2-12A (DEC-024) y T-020 (DEC-025). DEC-023 no es una dependencia técnica de R2-12A/B, pero es la vía propuesta para autorizar el split y formalizarlo en el plan; resolver DEC-024 no autoriza el inicio de R2-12A. `DEC-026` quedó **aprobada el 2026-12-25** y se implementa en su propia rama. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md), la [verificación técnica](../architecture/r2-12-dispatcher-feasibility.md), la [revisión post-T-017](../architecture/t-017-post-review.md) y la [revisión documental](../documentation-review.md).
+- `ADR-014`, `ADR-015`, `ADR-016` y `DEC-022`…`DEC-025` son **propuestas**, no decisiones aprobadas. Afectan a R2-12B (ADR-014/ADR-015), reconocimiento y admisión de monedas (ADR-016), FX (DEC-022), cambios del plan y autorización de alcance (DEC-023), moneda funcional/R2-12A (DEC-024) y T-020 (DEC-025). DEC-023 no es una dependencia técnica de R2-12A/B, pero es la vía propuesta para autorizar el split y formalizarlo en el plan; resolver DEC-024 no autoriza el inicio de R2-12A. `DEC-026` quedó **aprobada el 2026-12-25** y se implementa en su propia rama. Ver el [diagnóstico R2-12](../architecture/r2-12-ledger-integration-plan.md), la [verificación técnica](../architecture/r2-12-dispatcher-feasibility.md), la [revisión post-T-017](../architecture/t-017-post-review.md) y la [revisión documental](../documentation-review.md).
 
 Ver el detalle de impacto en [roadmap.md §11](../product/roadmap.md#11-decisiones-que-condicionan-el-roadmap).

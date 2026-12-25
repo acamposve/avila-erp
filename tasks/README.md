@@ -30,6 +30,7 @@ Una tarea sin esos artefactos **no está validada**, aunque el código exista o 
 | R4 — Retail | [T-027](T-027-retail-decisions.md), [T-028](T-028-retail-delivery.md), [T-029](T-029-r4-gate.md) |
 | R5 — People | [T-030](T-030-payroll-validation.md), [T-031](T-031-payroll-delivery.md), [T-032](T-032-r5-gate.md) |
 | R6 — Enterprise | [T-033](T-033-enterprise-decisions.md), [T-034](T-034-integrations.md), [T-035](T-035-production-crm.md), [T-036](T-036-enterprise-platform.md), [T-037](T-037-r6-gate.md) |
+| Transversal — Plataforma | [T-038](T-038-idempotency-commit-guard.md) |
 
 Las tareas de compuerta preparan y registran evidencia; el cierre del release requiere la decisión humana pertinente y todos los criterios de [releases](../backlog/releases.md). Una aprobación del PR por sí sola no abre la compuerta.
 
