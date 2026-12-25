@@ -64,7 +64,8 @@ Reglas implementadas:
 - la compañía debe existir en el tenant; se valida vía `IAdministrationModule.GetCompanyAsync`;
 - el usuario destino debe tener membresía activa en el tenant con rol `member`;
 - aislamiento por `tenant_id`, bloqueo asesor por usuario/compañía, idempotencia y auditoría `administration.user.company_scope.assigned`;
-- los scopes se consultan filtrando `scope_type = 'company'` y el tenant del contexto.
+- los scopes se consultan filtrando `scope_type = 'company'` y el tenant del contexto;
+- se retiró `AuthorizationService.AssignScopeAsync` como ruta interna no auditada; la asignación queda en `AccessScopeAdministrationService`.
 
 La operación pertenece a Administration por ruta y permiso; la implementación de almacenamiento queda en `Avila.Platform.Authorization`, dueño de `platform.access_scopes`.
 
