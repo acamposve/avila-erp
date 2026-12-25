@@ -2,11 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Avila.Modules.Administration;
+using Avila.Modules.Administration.Contracts;
 using Avila.Modules.Billing;
 using Avila.Modules.Billing.Contracts;
 using Avila.Modules.Inventory;
 using Avila.Modules.Inventory.Contracts;
-using Avila.Platform.Authorization;
 using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Microsoft.AspNetCore.Hosting;
@@ -224,8 +225,9 @@ public sealed class SalesR2HttpTests
         var memberInvite = await identity.InviteAsync(tenant, memberEmail, "member");
         var memberMembership = await identity.AcceptInvitationAsync(memberInvite.Token, "Pricing Member", password);
 
-        var companyId = Guid.NewGuid();
+        Guid companyId;
         var partyId = Guid.NewGuid();
+        var administration = new AdministrationModule();
         var inventory = new InventoryModule();
         var billing = new BillingModule();
         var seedActor = new SessionPrincipal(Guid.NewGuid(), tenant, "seed@example.test", "owner");
@@ -283,17 +285,14 @@ public sealed class SalesR2HttpTests
                     Guid.NewGuid().ToString("N"),
                     "pricing-http-tax"),
                 seedActor);
-            await unit.CommitAsync();
-        }
-
-        await using (var unit = await new TenantUnitOfWorkFactory()
-                         .BeginAsync(_fixture.AppConnectionString, tenant))
-        {
-            await new AuthorizationService().AssignScopeAsync(
+            var company = await administration.CreateCompanyAsync(
                 unit,
-                seedActor,
-                memberMembership.UserId,
-                AccessScopeRef.Company(companyId));
+                new CreateCompanyCommand(
+                    "Pricing HTTP Co",
+                    $"J-{Guid.NewGuid():N}"[..10],
+                    "Av. Test",
+                    true));
+            companyId = company.Id;
             await unit.CommitAsync();
         }
 
@@ -307,16 +306,29 @@ public sealed class SalesR2HttpTests
         using var client = factory.CreateClient();
         var ownerToken = await LoginAsync(client, ownerEmail, password, tenant);
         var memberToken = await LoginAsync(client, memberEmail, password, tenant);
+        using (var assignScope = Request(
+                   HttpMethod.Put,
+                   $"/api/v1/administration/users/{memberMembership.UserId}/company-scopes/{companyId}",
+                   null,
+                   ownerToken))
+        {
+            assignScope.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            using var response = await client.SendAsync(assignScope);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
 
         using (var policy = Request(
                    HttpMethod.Put,
                    "/api/v1/sales/discount-policy",
-                   new { thresholdAmount = 10m, requiredRole = "owner" },
+                   new { thresholdAmount = 10m },
                    ownerToken))
         {
             policy.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
             using var response = await client.SendAsync(policy);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal(10m, json.RootElement.GetProperty("thresholdAmount").GetDecimal());
+            Assert.False(json.RootElement.TryGetProperty("requiredRole", out _));
         }
 
         Guid baseListId;

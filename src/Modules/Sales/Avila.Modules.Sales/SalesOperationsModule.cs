@@ -1039,7 +1039,6 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
         CancellationToken cancellationToken = default)
     {
         if (command.ThresholdAmount < 0m
-            || string.IsNullOrWhiteSpace(command.RequiredRole)
             || string.IsNullOrWhiteSpace(command.IdempotencyKey)
             || string.IsNullOrWhiteSpace(command.CorrelationId))
         {
@@ -1047,7 +1046,6 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
         }
 
         var threshold = Money.Round(command.ThresholdAmount, SalesMath.MoneyScale);
-        var requiredRole = command.RequiredRole.Trim();
         await new AuthorizationService().EnsureAllowedAsync(
             unitOfWork,
             actor,
@@ -1058,7 +1056,7 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
             unitOfWork,
             command.IdempotencyKey,
             "sales.discount_policy.configure",
-            IdempotencyService.HashRequest(new { threshold, requiredRole }),
+            IdempotencyService.HashRequest(new { threshold }),
             cancellationToken);
         if (lease.IsReplay)
         {
@@ -1070,9 +1068,8 @@ public sealed class SalesOperationsModule : ISalesOperationsModule
             actor,
             SalesApprovalTypes.QuoteDiscount,
             threshold,
-            requiredRole,
             cancellationToken);
-        var dto = new DiscountPolicyDto(SalesApprovalTypes.QuoteDiscount, threshold, requiredRole);
+        var dto = new DiscountPolicyDto(SalesApprovalTypes.QuoteDiscount, threshold);
         await IdempotencyService.CompleteAsync(unitOfWork, lease, dto, 200, cancellationToken);
         return dto;
     }

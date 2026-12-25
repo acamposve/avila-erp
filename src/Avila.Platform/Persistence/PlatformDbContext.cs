@@ -143,6 +143,11 @@ public sealed class ApprovalRule
     public Guid TenantId { get; set; }
     public string Type { get; set; } = string.Empty;
     public decimal ThresholdAmount { get; set; }
+
+    /// <summary>
+    /// Legacy column retained to avoid a destructive migration. Approval decisions
+    /// are authorized by <c>administration.approval.manage</c>; this value is ignored.
+    /// </summary>
     public string RequiredRole { get; set; } = "owner";
     public bool IsActive { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
