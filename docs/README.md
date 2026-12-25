@@ -23,7 +23,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 6. [Seguridad](architecture/security.md)
 7. [Estrategia de integración](architecture/integration-strategy.md)
 8. [Estrategia de pruebas](architecture/testing-strategy.md)
-9. [ADR-001](decisions/ADR-001-modular-monolith.md), [ADR-002](decisions/ADR-002-postgresql.md), [ADR-003](decisions/ADR-003-multi-tenancy.md), [ADR-004](decisions/ADR-004-money-and-rounding.md), [ADR-005](decisions/ADR-005-transactional-outbox.md), [ADR-006](decisions/ADR-006-document-numbering.md), [ADR-007](decisions/ADR-007-transaction-and-tenant-context.md), [ADR-008](decisions/ADR-008-concurrency-by-aggregate.md), [ADR-009](decisions/ADR-009-accounting-and-cutover.md)
+9. [ADR-001](decisions/ADR-001-modular-monolith.md), [ADR-002](decisions/ADR-002-postgresql.md), [ADR-003](decisions/ADR-003-multi-tenancy.md), [ADR-004](decisions/ADR-004-money-and-rounding.md), [ADR-005](decisions/ADR-005-transactional-outbox.md), [ADR-006](decisions/ADR-006-document-numbering.md), [ADR-007](decisions/ADR-007-transaction-and-tenant-context.md), [ADR-008](decisions/ADR-008-concurrency-by-aggregate.md), [ADR-009](decisions/ADR-009-accounting-and-cutover.md), [ADR-010](decisions/ADR-010-monetary-precision.md), [ADR-011](decisions/ADR-011-immutable-audit.md), [ADR-012](decisions/ADR-012-identity-sessions.md), [ADR-013](decisions/ADR-013-topology-operations.md), [ADR-014](decisions/ADR-014-accounting-posting-and-outbox.md), [ADR-015](decisions/ADR-015-in-process-domain-events.md), [ADR-016](decisions/ADR-016-currency-recognition-and-commercial-admission.md)
 10. [Verificación del spike](architecture/spike-verification-2026-11-08.md)
 11. [Requisitos funcionales](requirements/functional-requirements.md) y [criterios de aceptación](requirements/acceptance-criteria.md)
 
@@ -103,7 +103,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [decisions/ADR-005-transactional-outbox.md](decisions/ADR-005-transactional-outbox.md) | Outbox | Aceptado |
 | [decisions/ADR-006-document-numbering.md](decisions/ADR-006-document-numbering.md) | Numeración documental | Aceptado |
 | [decisions/ADR-007-transaction-and-tenant-context.md](decisions/ADR-007-transaction-and-tenant-context.md) | Modelo transaccional y contexto de tenant | Aceptado técnicamente |
-| [decisions/ADR-008-concurrency-by-aggregate.md](decisions/ADR-008-concurrency-by-aggregate.md) | Concurrencia por agregado | Aceptado técnicamente |
+| [decisions/ADR-008-concurrency-by-aggregate.md](decisions/ADR-008-concurrency-by-aggregate.md) | Concurrencia por agregado | Aceptado técnicamente; enmienda de idempotencia 2026-12-25 propuesta |
 | [decisions/ADR-009-accounting-and-cutover.md](decisions/ADR-009-accounting-and-cutover.md) | Contabilización y cutover R2→R3 | Aceptado técnicamente; validación contable pendiente |
 | [decisions/ADR-010-monetary-precision.md](decisions/ADR-010-monetary-precision.md) | Precisión monetaria y multimoneda | Aceptado |
 | [decisions/ADR-011-immutable-audit.md](decisions/ADR-011-immutable-audit.md) | Auditoría inmutable, consulta y retención | Aceptado |
@@ -111,6 +111,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [decisions/ADR-013-topology-operations.md](decisions/ADR-013-topology-operations.md) | Topología, operación y telemetría | Aceptado |
 | [decisions/ADR-014-accounting-posting-and-outbox.md](decisions/ADR-014-accounting-posting-and-outbox.md) | Frontera del posting contable y el outbox | Propuesto — pendiente de aprobación |
 | [decisions/ADR-015-in-process-domain-events.md](decisions/ADR-015-in-process-domain-events.md) | Eventos de dominio en proceso y participación transaccional | Propuesto — pendiente de aprobación |
+| [decisions/ADR-016-currency-recognition-and-commercial-admission.md](decisions/ADR-016-currency-recognition-and-commercial-admission.md) | Separación entre reconocimiento ISO 4217 y admisión comercial de monedas | Propuesto — pendiente de aprobación |
 | [architecture/spike-verification-2026-11-08.md](architecture/spike-verification-2026-11-08.md) | Evidencia T-01…T-19 (19 pruebas) sobre PostgreSQL 18 | Spike verificado; producción pendiente |
 | [architecture/r1-vertical-slice.md](architecture/r1-vertical-slice.md) | Esqueleto de producción, migraciones y flujo R1 | Scaffold verificado; endpoints/auth pendientes |
 | [architecture/hardening-refinement.md](architecture/hardening-refinement.md) | Refinamiento P1/P2 por historia, ADR, prueba y dueño | T-003 verificado |
@@ -119,7 +120,7 @@ Línea base documental **v1.0** (2026-11-08). Todos los documentos están en esp
 | [backlog/releases.md](../backlog/releases.md) | Contenido y criterios de salida por release | Aprobado como línea base |
 | [backlog/sprint-backlog.md](../backlog/sprint-backlog.md) | Sprint 0 y siguientes, historias iniciales | Vivo |
 | [documentation-review.md](documentation-review.md) | Hallazgos, contradicciones resueltas, pendientes | Vivo |
-| [tasks-validation.md](tasks-validation.md) | Validación de logs y documentos por tarea (`T-001`…`T-037`) | Estado actual al inicio + snapshots históricos |
+| [tasks-validation.md](tasks-validation.md) | Validación histórica de logs y documentos por tarea (`T-001`…`T-037`) y registro de T-038 | Estado actual al inicio + snapshots históricos |
 
 ## 3. Reglas de mantenimiento
 

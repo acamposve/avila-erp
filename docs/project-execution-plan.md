@@ -2,7 +2,7 @@
 
 **Versión:** 1.0 · **Fecha:** 2026-11-08 · **Estado:** propuesta de ejecución; sin fechas comprometidas
 
-> **Estado actual (2026-12-25):** G1 está **ABIERTO de forma condicional** tras la firma del 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos y 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en esa firma (13/37). R2 está activo: R2-00…R2-11 merged, diagnóstico de R2-12 merged con implementación pendiente de decisiones ([diagnóstico](architecture/r2-12-ledger-integration-plan.md)) y R2-13 pendiente. T-014 y T-015 tienen cobertura de implementación, pero siguen pendientes de verificación humana. El apartado “Punto de partida” describe la línea base del 2026-11-08 y se conserva como histórico.
+> **Estado actual (2026-12-25):** G1 está **ABIERTO de forma condicional** tras la firma del 2026-11-15: 12/12 criterios, 15/17 historias con 2 diferimientos y 13/15 AC con 2 diferimientos; las excepciones DEC-021 expiran en el Production Readiness Gate. T-001…T-012 están verificados y T-013 quedó cerrado como evidencia aceptada en esa firma (13/38; T-038 no iniciada). R2 está activo: R2-00…R2-11 merged, diagnóstico de R2-12 merged con implementación pendiente de decisiones ([diagnóstico](architecture/r2-12-ledger-integration-plan.md)) y R2-13 pendiente. T-014 y T-015 tienen cobertura de implementación, pero siguen pendientes de verificación humana. El apartado “Punto de partida” describe la línea base del 2026-11-08 y se conserva como histórico.
 
 ## 1. Propósito y alcance
 
