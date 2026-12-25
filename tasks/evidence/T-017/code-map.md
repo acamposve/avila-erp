@@ -14,7 +14,7 @@
 | Exportación | `src/Modules/Sales/Avila.Modules.Sales/SalesExportContributor.cs` | Exportación de listas, ítems, asignaciones y campos nuevos |
 | Pruebas | `tests/Avila.ProductionTests/SalesPricingTests.cs` | Resolución, aislamiento, permisos, descuentos, auditoría y exportación |
 | Pruebas HTTP | `tests/Avila.ProductionTests/SalesR2HttpTests.cs` | Flujo público con vendedor con alcance, listas y aprobación |
-| Documentación | `docs/architecture/sales-engine.md`, `docs/README.md`, `docs/documentation-review.md` | Estado, alcance, reglas y brecha O-09 |
+| Documentación | `docs/architecture/sales-engine.md`, `docs/README.md`, `docs/documentation-review.md` | Estado, alcance, reglas y revisión posterior O-09/DEC-026 |
 | Tarea | `tasks/T-017-sales.md` | Estado parcial actualizado |
 
 ## Contratos y límites
