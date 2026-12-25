@@ -1,0 +1,5 @@
+PlatformDbContext:
+No changes have been made to the model since the last migration.
+
+SalesDbContext:
+No changes have been made to the model since the last migration.
