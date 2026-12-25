@@ -1,7 +1,7 @@
 # Facturación fiscal y notas — implementación R2-09
 
 **Alcance:** R2-09 (emisión local desde pedidos, notas de crédito/débito, snapshot y hooks)
-**Estado:** en revisión
+**Estado:** Merged (R2-09); implementado, pendiente de verificación humana; proveedor fiscal, formatos y representación pendientes
 
 ## 1. Límites
 
@@ -52,7 +52,7 @@ La emisión de factura **no** mueve stock ni libera reservas: la salida física 
 
 ## 6. CxC y contabilidad
 
-No se crean partidas de CxC ni asientos. Los eventos de factura y notas contienen compañía, cliente, moneda, importes, impuestos, snapshot y documento de origen. R2-10 podrá construir CxC; Ledger/R3 podrá consumir los mismos eventos.
+No se crean partidas de CxC ni asientos. Los eventos de factura y notas contienen compañía, cliente, moneda, importes, impuestos, snapshot y documento de origen. R2-10 consume esos eventos y construye CxC; Ledger/R3 podrá consumir los mismos eventos.
 
 ## 7. Decisiones abiertas
 

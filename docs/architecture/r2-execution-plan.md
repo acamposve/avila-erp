@@ -4,7 +4,7 @@
 **G1:** OPEN
 **R2:** implementation authorized by the approved plan
 **ADRs:** ADR-001…013 frozen for R2; changes require a new ADR
-**Current R2 state (2026-12-25):** R2-00…R2-11 merged; R2-12 in preparation with decisions pending; R2-13 pending. See [R2-12 diagnosis and proposal](r2-12-ledger-integration-plan.md).
+**Current R2 state (2026-12-25):** R2-00…R2-11 merged; R2-12 diagnosis and plan merged, implementation pending decisions; R2-13 pending. See [R2-12 diagnosis and proposal](r2-12-ledger-integration-plan.md).
 
 ## 1. Modules and boundaries
 

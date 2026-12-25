@@ -1,7 +1,7 @@
 # Compras — implementación R2-06
 
 **Alcance:** R2-06 (proveedores, órdenes, recepciones, devoluciones y hooks de CxP/costo)
-**Estado:** en revisión · **Factura de compra y tres vías:** pendientes
+**Estado:** Merged (R2-06); parcial · **Factura de compra y tres vías:** pendientes
 
 ## 1. Límites del módulo
 
@@ -38,7 +38,7 @@ Los eventos de outbox incluyen:
 - monto y moneda para CxP;
 - líneas con artículo, lote, cantidad base, costo unitario base y costo total de stock.
 
-R2-07 podrá consumir estos hooks para construir CxP. Las compras de servicios, la factura de compra, la validación de tres vías, landed costs y diferencias cambiarias quedan fuera de R2-06.
+R2-07 consume estos hooks para construir CxP (ver [payables-engine.md](payables-engine.md)). Las compras de servicios, la factura de compra, la validación de tres vías, landed costs y diferencias cambiarias quedan fuera de R2-06.
 
 ## 5. Impuestos y decisiones abiertas
 

@@ -1,7 +1,7 @@
 # Ventas y reservas — implementación R2-08
 
 **Alcance:** R2-08 (cotizaciones, pedidos, reservas, límite de crédito y snapshot fiscal de pedido)
-**Estado:** en revisión
+**Estado:** Merged (R2-08); parcial; entregas, listas de precios, comisiones, devoluciones e integración de crédito con CxC pendientes
 
 ## 1. Límites
 
@@ -9,7 +9,7 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 
 - reserva y libera stock mediante `IInventoryModule`;
 - calcula y congela impuestos mediante `IBillingModule`;
-- deja los pedidos confirmados como fuente para Billing/CxC de R2-09/R2-10.
+- deja los pedidos confirmados como fuente para la facturación (R2-09) y CxC (R2-10).
 
 ## 2. Cotización y pedido
 
@@ -30,7 +30,7 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 ## 4. Límite de crédito
 
 - `sales.customer_credit_profiles` define un límite por tenant/compañía/cliente/moneda.
-- La exposición considerada es la suma de pedidos `confirmed` de esa compañía/cliente/moneda. No incluye CxC ni notas de crédito porque R2-09/R2-10 aún no existen.
+- La exposición considerada es la suma de pedidos `confirmed` de esa compañía/cliente/moneda. No incluye CxC ni notas de crédito; la integración con el saldo real de CxC está diferida y el límite sigue usando pedidos confirmados (ver [receivables-engine.md](receivables-engine.md)).
 - La confirmación bloquea el alcance mediante advisory lock, suma exposición y valida `exposure + order_total <= credit_limit` antes de insertar.
 - Si no hay perfil configurado, el límite no se aplica. El límite se configura explícitamente (`PUT /api/v1/sales/credit-limits`).
 - No hay aprobación automática por exceso de crédito en este hito; el exceso se rechaza.
@@ -53,8 +53,8 @@ Sales posee cotizaciones, pedidos, líneas, perfiles de crédito y referencias d
 
 ## 7. Fuera de alcance
 
-- Entregas, facturación fiscal, CxC, cobros y notas de crédito.
+- Entregas. La facturación fiscal, CxC, cobros y notas de crédito pertenecen a R2-09/R2-10 y no a Sales.
 - Comisiones, listas de precios, descuentos promocionales, vendedores y condiciones de pago.
-- Límite de crédito basado en saldo real de CxC (R2-10).
+- Integración efectiva del límite de crédito con el saldo de CxC expuesto por R2-10 (diferida; no forma parte de R2-12A/B).
 - Aprobación de excepciones de crédito y conversión multimoneda.
 - Interfaces de usuario y reportes de ventas.

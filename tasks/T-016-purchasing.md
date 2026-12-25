@@ -13,4 +13,4 @@
 ## Flujo obligatorio
 Crear una rama nueva `feature/t-016-purchasing` desde `main`. Al terminar y validar, hacer commit Conventional Commits, push y crear un PR con evidencia; solicitar aprobación a **@acamposve**. No aprobar ni fusionar el propio PR.
 
-**Estado actual (2026-12-19):** R2-06, en revisión, implementa proveedores, órdenes de compra con aprobación, recepciones parciales/totales integradas con stock, UoM, lotes y kardex, devoluciones al proveedor, hooks de CxP/costo y snapshot fiscal de la orden. La factura de compra y la validación de tres vías siguen pendientes; T-016 no se declara `verified`.
+**Estado actual (2026-12-25):** R2-06 (merged) implementa proveedores, órdenes de compra con aprobación, recepciones parciales/totales integradas con stock, UoM, lotes y kardex, devoluciones al proveedor, hooks de CxP/costo y snapshot fiscal de la orden. La factura de compra y la validación de tres vías siguen pendientes; T-016 es parcial y no se declara `verified`.

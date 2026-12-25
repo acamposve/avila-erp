@@ -1,7 +1,7 @@
 # CxP / Payables — implementación R2-07
 
 **Alcance:** R2-07 (partidas abiertas, pagos, créditos, ajustes y antigüedad)
-**Estado:** en revisión
+**Estado:** Merged (R2-07); implementado, pendiente de verificación humana; caja/bancos pendientes
 
 ## 1. Límites
 
