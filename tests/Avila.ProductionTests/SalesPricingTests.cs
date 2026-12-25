@@ -10,6 +10,7 @@ using Avila.Platform.Exporting;
 using Avila.Platform.Identity;
 using Avila.Platform.Tenancy;
 using Avila.SharedKernel;
+using Npgsql;
 
 namespace Avila.ProductionTests;
 
@@ -122,6 +123,11 @@ public sealed class SalesPricingTests
             Assert.Equal(200m, quote.Subtotal);
             await unit.CommitAsync();
         }
+
+        var pricingAuditActions = await AuditActionsAsync(tenant);
+        Assert.Contains("sales.price_list.created", pricingAuditActions);
+        Assert.Contains("sales.price_list.item.updated", pricingAuditActions);
+        Assert.Contains("sales.customer_price_list.assigned", pricingAuditActions);
 
         await using (var unit = await BeginAsync(tenant))
         {
@@ -275,6 +281,11 @@ public sealed class SalesPricingTests
             Assert.Equal(2m, order.Lines[0].Quantity);
             await unit.CommitAsync();
         }
+
+        var approvalAuditActions = await AuditActionsAsync(tenant);
+        Assert.Contains("approval.rule.configured", approvalAuditActions);
+        Assert.Contains("approval.requested", approvalAuditActions);
+        Assert.Contains("approval.approved", approvalAuditActions);
     }
 
     [Fact]
@@ -415,6 +426,24 @@ public sealed class SalesPricingTests
                 [new TaxRuleSelection("VAT", "VAT")])],
             key,
             $"quote-{key}");
+
+    private async Task<List<string>> AuditActionsAsync(Guid tenant)
+    {
+        await using var connection = new NpgsqlConnection(_fixture.AdminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            "SELECT action FROM platform.audit_events WHERE tenant_id = @tenant ORDER BY occurred_at",
+            connection);
+        command.Parameters.AddWithValue("tenant", tenant);
+        var actions = new List<string>();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            actions.Add(reader.GetString(0));
+        }
+
+        return actions;
+    }
 
     private static SessionPrincipal Owner(Guid tenant)
         => new(Guid.NewGuid(), tenant, "owner@example.test", "owner");
