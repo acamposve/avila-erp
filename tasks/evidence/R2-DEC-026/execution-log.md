@@ -4,7 +4,7 @@
 - **Responsable:** agente IA (lead) a solicitud del propietario del proyecto
 - **Rama:** `feature/dec-026-approval-currency`
 - **Base:** `main` actualizado (`a88e180`, incluye el PR #49 fusionado)
-- **Commits:** `6330a49` (implementación inicial), `7b40f6b` (evidencia), commit de corrección administrativa/ISO de esta rama
+- **Commits:** `6330a49` (implementación inicial), `7b40f6b` (evidencia), `5a8c92b` (corrección administrativa/ISO)
 - **PR:** [#50](https://github.com/acamposve/avila-erp/pull/50) — abierto, sin fusionar
 - **Entorno:** .NET SDK 10.0.116; PostgreSQL 18 vía Testcontainers; configuración Release
 - **Estado:** implementación y corrección completas; T-017 sigue parcial; `required_role` auditado sin eliminación
